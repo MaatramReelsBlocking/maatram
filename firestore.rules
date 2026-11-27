@@ -127,8 +127,9 @@ service cloud.firestore {
                           && neu().get('lifetime', 0) == old().get('lifetime', 0))
                        );
 
-      /* Deleting an account is a console job, not a browser job. */
-      allow delete: if false;
+      /* Self-service account & data deletion (DPDP right to erasure, login.html).
+         Owner-only; login.html re-authenticates with Google before deleting. */
+      allow delete: if isOwner(uid);
     }
 
     /* ── daily mood check-in (mood.js) ──

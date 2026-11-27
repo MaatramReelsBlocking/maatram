@@ -232,7 +232,7 @@ body{padding-top:52px!important}
 
   <div class="hero">
     <h1>PRIVACY POLICY</h1>
-    <p>Last updated 6 October 2026</p>
+    <p>Last updated 27 November 2026</p>
   </div>
 
   <section class="contact">
@@ -243,7 +243,8 @@ body{padding-top:52px!important}
   <section class="contact">
     <h2 class="c-h">Data we collect</h2>
     <p class="c-sub"><b>Account data:</b> when you sign in with Google, we receive your name, email address and profile photo from Google to create your Maatram account.<br><br>
-    <b>Your Maatram profile (Firestore):</b> when you sign in, your user record stores your name, profile photo, points, lifetime points, last login time, the current monthly cycle and the time of your last points award, plus an archive of each past month's points. Nothing else about you is stored in Firestore.<br><br>
+    <b>Your Maatram profile (Firestore):</b> when you sign in, your user record stores your name, profile photo, points, lifetime points, last login time, the current monthly cycle, your Terms &amp; Privacy consent timestamp, and the time of your last points award, plus an archive of each past month's points.<br><br>
+    <b>Daily mood check-ins, reviews &amp; survey answers (Firestore):</b> if you use the daily mood check-in, your mood entries are stored privately under your account (only you can read or delete them). If you leave a rating/review or submit the optional feedback survey, those responses are stored under your account ID so aggregate ratings can be displayed.<br><br>
     <b>Sports Corner listings:</b> if you sign in and list an event, we store its title, sport, city, date, venue, organiser, registration link, the time it was created and your user ID as the author. Listings are visible to signed-in users on the Sports Corner page. If you let the browser share your location, it is only used on your device to pick the nearest city; your coordinates are not sent to us.<br><br>
     <b>Study Rooms:</b> room names, avatars, chat messages, timer state and strike events are sent through a public MQTT relay (broker.emqx.io) so everyone in the room sees them live. The room code acts as the channel, so anyone who knows the code can see that traffic. They are not stored in Firestore. Do not share personal information in Study Room chat.<br><br>
     <b>Wellness:</b> your meal-plan answers, 7-day plan and daily checks stay in your browser on this device. Only the points you earn from the daily checks are added to your Maatram points.<br><br>
@@ -267,13 +268,29 @@ body{padding-top:52px!important}
   </section>
 
   <section class="contact">
-    <h2 class="c-h">Your choices</h2>
-    <p class="c-sub">You can sign out at any time from the account menu. To delete your account and data, email <a class="eml" data-u="maatram97" data-d="gmail.com" href="#contact">maatram97 (at) gmail.com</a> and we'll remove your Firestore record. Because Maatram is open source, you can also self-host it with your own Firebase project if you'd rather keep your data entirely under your own control.</p>
+    <h2 class="c-h">Your choices &amp; how to delete your account</h2>
+    <p class="c-sub">You can edit your display name or sign out at any time from your <a href="login.html">Profile page</a>. You can also permanently delete your account and data yourself in seconds:<br><br>
+    <b>1.</b> Open your <a href="login.html">Profile page</a> while signed in.<br>
+    <b>2.</b> Click <b>Delete account &amp; data</b> and select <b>Confirm &amp; delete</b>.<br>
+    <b>3.</b> Re-authenticate with your Google account in the popup when prompted.<br>
+    <b>4.</b> Maatram immediately deletes your Firestore profile, mood check-ins, review, survey answers, Sports Corner listings, local Maatram browser data, and Firebase Authentication account.<br><br>
+    If you run into any issue or cannot access your account, email <a class="eml" data-u="maatram97" data-d="gmail.com" href="#contact">maatram97 (at) gmail.com</a> and we'll remove your data manually. Because Maatram is open source, you can also self-host it with your own Firebase project.</p>
   </section>
 
   <section class="contact">
-    <h2 class="c-h">Children &amp; students</h2>
-    <p class="c-sub">Maatram is built for students and may be used by users under 18. Other people only see what is described above: your name, photo and points on the Leaderboard if you sign in, anything you post in a Study Room while others share your room code, and any Sports Corner event you list.</p>
+    <h2 class="c-h">India DPDP Act Notice (Digital Personal Data Protection Act, 2023)</h2>
+    <p class="c-sub"><b>Data Fiduciary:</b> Team Maatram — a non-commercial, free, open-source student project at SSVM School of Excellence, Coimbatore, Tamil Nadu, India.<br><br>
+    <b>Consent &amp; purpose limitation:</b> We collect and process only the minimum personal data listed above, strictly for operating Maatram's focus tools, leaderboard, mood check-in, and community features, based on the explicit consent you give when signing in.<br><br>
+    <b>Your rights under the DPDP Act:</b><br>
+    &bull; <b>Access &amp; summary:</b> You can view your stored profile data on your <a href="login.html">Profile page</a> or request a summary by email.<br>
+    &bull; <b>Correction:</b> You can update your display name directly on your <a href="login.html">Profile page</a> at any time.<br>
+    &bull; <b>Erasure &amp; withdrawal of consent:</b> You can withdraw consent and erase your account and cloud data anytime using the self-service <b>Delete account &amp; data</b> button on <a href="login.html">login.html</a>.<br>
+    &bull; <b>Grievance redressal:</b> For any privacy request, correction, or complaint, contact our student grievance desk at <a class="eml" data-u="maatram97" data-d="gmail.com" href="#contact">maatram97 (at) gmail.com</a>. We aim to respond within 7 working days.</p>
+  </section>
+
+  <section class="contact">
+    <h2 class="c-h">Children &amp; students (under 18)</h2>
+    <p class="c-sub">Maatram is built for students and may be used by users under 18 with the knowledge and consent of a parent or guardian. We do not show targeted advertisements, do not run behavioural tracking for advertising, and do not sell or profile student data. Other signed-in users only see what is described above: your chosen display name (defaulting to your first name only), profile photo, and points on the Leaderboard, anything you post in a Study Room while others share your room code, and any Sports Corner event you list.</p>
   </section>
 
   <section class="contact">
@@ -318,7 +335,7 @@ body{padding-top:52px!important}
         localStorage.setItem('maatram_points',Math.max(0,cur+pts));
       }catch(_){}
       try{ new BroadcastChannel('maatram').postMessage({type:'points',pts}); }catch(_){}
-      try{ parent.postMessage({maatramRelay:{type:'points',pts}},'*'); }catch(_){}
+      try{ if(parent!==window && location.origin && location.origin!=='null') parent.postMessage({maatramRelay:{type:'points',pts}},location.origin); }catch(_){}
       mtToast(pts,reason);
       /* cloud write: queued per account, paced to match firestore.rules
          (gains: at most 1 point per 6 s since the last gain, 100 per write) */

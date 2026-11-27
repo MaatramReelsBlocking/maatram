@@ -296,7 +296,7 @@ body{padding-top:52px!important}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all';this.onload=null">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.5/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.5/mqtt.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 /* stub so feature code can always call it; hosted engine overrides */
 window.maatramAward=window.maatramAward||function(pts,reason){
@@ -304,7 +304,7 @@ window.maatramAward=window.maatramAward||function(pts,reason){
   try{const c=+localStorage.getItem('maatram_points')||0;
       localStorage.setItem('maatram_points',Math.max(0,c+Math.round(pts)));}catch(_){}
   try{ new BroadcastChannel('maatram').postMessage({type:'points',pts}); }catch(_){}
-  try{ parent.postMessage({maatramRelay:{type:'points',pts}},'*'); }catch(_){}
+  try{ if(parent!==window && location.origin && location.origin!=='null') parent.postMessage({maatramRelay:{type:'points',pts}},location.origin); }catch(_){}
 };
 </script>
 <script>/* Skin class + the few tokens that must exist at first paint, so
@@ -491,55 +491,83 @@ function sendMsg(obj){
 
 /* SECURITY: every field below arrives from wss://broker.emqx.io, which is an
    open broker with no auth. Anyone who knows a room code can publish anything.
-   Clamp types and lengths here so nothing downstream ever sees a hostile shape;
-   escHtml() at render is the second layer. */
-function clean(v,max){ return String(v==null?'':v).replace(/[\u0000-\u001F\u007F]/g,'').slice(0,max); }
+   1) Strip control chars and Unicode bidi overrides (text-spoofing protection).
+   2) Allowlist message types and avatars; clamp numbers/lengths.
+   3) Cap remote peers and rate-limit chat/messages per peer against broker floods.
+   4) Render exclusively via textContent / DOM nodes (no HTML string interpolation). */
+const ALLOWED_TYPES=new Set(['hello','bye','strike','chat','ping']);
+const ALLOWED_AVATARS=new Set(avatars);
+const MAX_REMOTE_PEERS=12;
+const peerRate=Object.create(null);
+function allowPeerMsg(id,kind){
+  const now=Date.now();
+  const r=peerRate[id]||(peerRate[id]={win:now,n:0,chatWin:now,chatN:0});
+  if(now-r.win>5000){ r.win=now; r.n=0; }
+  if(++r.n>25) return false;                       /* max 25 msgs / 5s per peer */
+  if(kind==='chat'){
+    if(now-r.chatWin>5000){ r.chatWin=now; r.chatN=0; }
+    if(++r.chatN>5) return false;                  /* max 5 chat lines / 5s per peer */
+  }
+  return true;
+}
+function clean(v,max){
+  return String(v==null?'':v)
+    .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'')
+    .slice(0,max);
+}
+function safeAvatar(v){ const s=clean(v,8); return ALLOWED_AVATARS.has(s)?s:'\u{1F9D1}\u200D\u{1F4BB}'; }
 
 function onMsg(d){
-  if(!d || typeof d!=='object' || !d._id) return;
-  d._id=clean(d._id,40);
-  if(!/^[a-z0-9]+$/i.test(d._id)) return;          /* ids are base-36, nothing else */
-  if('name'   in d) d.name   = clean(d.name,24)   || 'Student';
-  if('avatar' in d) d.avatar = clean(d.avatar,8)  || '\u{1F9D1}\u200D\u{1F4BB}';
-  if('app'    in d) d.app    = clean(d.app,24);
-  if('text'   in d) d.text   = clean(d.text,280);
-  if('strikes' in d) d.strikes = Math.max(0,Math.min(3,Number(d.strikes)||0));
-  if('elapsed' in d) d.elapsed = Math.max(0,Math.min(86400,Number(d.elapsed)||0));
-  const them=d._id;
-  if(them===myId) return;           // own echo — ignore
+  if(!d || typeof d!=='object' || !d._id || !ALLOWED_TYPES.has(d.type)) return;
+  const them=clean(d._id,40);
+  if(!/^[a-z0-9]{1,40}$/i.test(them)) return;       /* ids are base-36, nothing else */
+  if(them===myId) return;                          /* own echo — ignore */
+  if(!allowPeerMsg(them,d.type)) return;           /* drop flood traffic */
+
+  const name   = ('name'   in d) ? (clean(d.name,24).trim() || 'Student') : 'Student';
+  const avatar = safeAvatar(d.avatar);
+  const app    = ('app'    in d) ? (clean(d.app,24).trim() || 'a social app') : 'a social app';
+  const text   = ('text'   in d) ? clean(d.text,200).trim() : '';
+  const strikes= Math.max(0,Math.min(3,Math.floor(Number(d.strikes)||0)));
+  const elapsed= Math.max(0,Math.min(86400,Math.floor(Number(d.elapsed)||0)));
 
   if(d.type==='hello'){
     const isNew=!peers[them];
-    peers[them]={name:d.name,avatar:d.avatar,strikes:d.strikes||0,lastSeen:Date.now(),startAt:Date.now()-(d.elapsed||0)*1000,distracted:(d.strikes||0)>0};
+    if(isNew && Object.keys(peers).length>=MAX_REMOTE_PEERS) return;
+    peers[them]={name,avatar,strikes,lastSeen:Date.now(),startAt:Date.now()-elapsed*1000,distracted:strikes>0};
     renderSeats();
     if(isNew){
-      addLog(`${d.name} joined the room.`,'good');
+      addLog(`${name} joined the room.`,'good');
       spawnRipple(Math.random()*innerWidth,Math.random()*innerHeight,'good');
       sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed()});
     } else if(d.reintro){
       sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed()});
     }
   } else if(d.type==='bye'){
-    const name=peers[them]?.name||'Someone';
-    delete peers[them]; renderSeats();
-    addLog(`${name} left the room.`);
+    if(!peers[them]) return;
+    const leftName=peers[them].name||'Someone';
+    delete peers[them]; delete peerRate[them]; renderSeats();
+    addLog(`${leftName} left the room.`);
     spawnRipple(Math.random()*innerWidth,Math.random()*innerHeight);
   } else if(d.type==='strike'){
-    if(!peers[them] && d.name){ peers[them]={name:d.name,avatar:d.avatar||'🧑‍💻',strikes:0,lastSeen:Date.now(),startAt:Date.now()-(d.elapsed||0)*1000,distracted:false}; }
+    if(!peers[them] && d.name && Object.keys(peers).length<MAX_REMOTE_PEERS){
+      peers[them]={name,avatar,strikes:0,lastSeen:Date.now(),startAt:Date.now()-elapsed*1000,distracted:false};
+    }
     if(peers[them]){
-      if(d.ts){ if(d.ts<=(peers[them]._lastStrikeTs||0)) return; peers[them]._lastStrikeTs=d.ts; }
-      peers[them].strikes=(peers[them].strikes||0)+1;
+      const ts=Number(d.ts)||0;
+      if(ts>0){ if(ts<=(peers[them]._lastStrikeTs||0)) return; peers[them]._lastStrikeTs=ts; }
+      peers[them].strikes=Math.min(3,(peers[them].strikes||0)+1);
       peers[them].lastSeen=Date.now();
       renderSeats();
       if(!peers[them].distracted){ peers[them].distracted=true; addLog(`👀 ${peers[them].name} got distracted for the first time!`,'bad'); }
-      addLog(`⚡ Strike ${peers[them].strikes}/3 — ${peers[them].name} opened ${d.app} on App Gate.`,'bad');
+      addLog(`⚡ Strike ${peers[them].strikes}/3 — ${peers[them].name} opened ${app} on App Gate.`,'bad');
       spawnRipple(Math.random()*innerWidth,Math.random()*innerHeight,'bad');
     }
   } else if(d.type==='chat'){
-    if(peers[them]){ peers[them].lastSeen=Date.now(); addChat(peers[them].name, d.text, false); }
+    if(peers[them] && text){ peers[them].lastSeen=Date.now(); addChat(peers[them].name, text, false); }
   } else if(d.type==='ping'){
-    if(peers[them]){ peers[them].lastSeen=Date.now(); if(typeof d.elapsed==='number') peers[them].startAt=Date.now()-d.elapsed*1000; }
-    else { sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed()}); } // unknown peer — introduce ourselves so they re-hello
+    if(peers[them]){ peers[them].lastSeen=Date.now(); if(typeof d.elapsed==='number') peers[them].startAt=Date.now()-elapsed*1000; }
+    else if(Object.keys(peers).length<MAX_REMOTE_PEERS){ sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed()}); }
   }
 }
 
@@ -668,19 +696,32 @@ function renderSeats(){
              ...Object.entries(peers).map(([id,p])=>({id,...p,me:false}))].slice(0,5);
   SEAT_IDS.forEach((sid,i)=>{
     const seat=$(sid); const p=all[i];
+    seat.textContent='';
     if(!p){
       seat.className='seat empty';
-      seat.innerHTML=`<span class="avatar">🪑</span><div class="sname" style="color:var(--dim)">Seat ${i+1}</div><div class="empty-label">Empty seat. Invite a friend.</div>`;
+      const av=document.createElement('span'); av.className='avatar'; av.textContent='🪑';
+      const nm=document.createElement('div'); nm.className='sname'; nm.style.color='var(--dim)'; nm.textContent='Seat '+(i+1);
+      const lb=document.createElement('div'); lb.className='empty-label'; lb.textContent='Empty seat. Invite a friend.';
+      seat.append(av,nm,lb);
       return;
     }
     seat.className='seat occupied'+(p.me?' me':'');
-    seat.innerHTML=`
-      ${p.me?'<div class="you-tag">You</div>':''}
-      <span class="avatar">${escHtml(p.avatar)}</span>
-      <div class="sname">${escHtml(p.name)}</div>
-      <div class="stime" id="stime_${escHtml(p.id)}">${fmtSec(Math.floor((Date.now()-(p.me?myStart:p.startAt||Date.now()))/1000))}</div>
-      <div class="sstrikes">${[0,1,2].map(n=>`<div class="strike-dot${n<p.strikes?' hit':''}">✕</div>`).join('')}</div>
-    `;
+    if(p.me){
+      const yt=document.createElement('div'); yt.className='you-tag'; yt.textContent='You';
+      seat.appendChild(yt);
+    }
+    const av=document.createElement('span'); av.className='avatar'; av.textContent=safeAvatar(p.avatar);
+    const nm=document.createElement('div'); nm.className='sname'; nm.textContent=p.name;
+    const tm=document.createElement('div'); tm.className='stime'; tm.id='stime_'+p.id;
+    tm.textContent=fmtSec(Math.max(0,Math.floor((Date.now()-(p.me?myStart:p.startAt||Date.now()))/1000)));
+    const st=document.createElement('div'); st.className='sstrikes';
+    for(let n=0;n<3;n++){
+      const dot=document.createElement('div');
+      dot.className='strike-dot'+(n<p.strikes?' hit':'');
+      dot.textContent='✕';
+      st.appendChild(dot);
+    }
+    seat.append(av,nm,tm,st);
   });
 }
 function renderTimes(){
@@ -699,7 +740,9 @@ function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&am
 const logList=$('logList');
 function addLog(text,cls){
   const li=document.createElement('li'); if(cls)li.className=cls;
-  li.innerHTML=escHtml(text)+' <time>'+nowStr()+'</time>';
+  li.appendChild(document.createTextNode(String(text==null?'':text)+' '));
+  const tm=document.createElement('time'); tm.textContent=nowStr();
+  li.appendChild(tm);
   logList.prepend(li);
   if(logList.children.length>40) logList.removeChild(logList.lastChild);
 }
@@ -772,7 +815,9 @@ const chatList=$('chatList'), chatInput=$('chatInput');
 function addChat(name,text,mine){
   const li=document.createElement('li');
   li.className=mine?'mine':'them';
-  li.innerHTML='<b>'+escHtml(name)+'</b>'+escHtml(text);
+  const b=document.createElement('b'); b.textContent=String(name==null?'':name);
+  li.appendChild(b);
+  li.appendChild(document.createTextNode(String(text==null?'':text)));
   chatList.appendChild(li);
   chatList.scrollTop=chatList.scrollHeight;
   if(chatList.children.length>60) chatList.removeChild(chatList.firstChild);
@@ -874,7 +919,7 @@ if(!reduced)requestAnimationFrame(frame);else frame(0);
         localStorage.setItem('maatram_points',Math.max(0,cur+pts));
       }catch(_){}
       try{ new BroadcastChannel('maatram').postMessage({type:'points',pts}); }catch(_){}
-      try{ parent.postMessage({maatramRelay:{type:'points',pts}},'*'); }catch(_){}
+      try{ if(parent!==window && location.origin && location.origin!=='null') parent.postMessage({maatramRelay:{type:'points',pts}},location.origin); }catch(_){}
       mtToast(pts,reason);
       /* cloud write: queued per account, paced to match firestore.rules
          (gains: at most 1 point per 6 s since the last gain, 100 per write) */
