@@ -52,7 +52,7 @@ const grab=(file,re)=>{ const m=fs.readFileSync(file,'utf8').match(re); if(!m) t
   ok('writable keys are an allowlist',       /writableKeys\(\)\s*\{\s*return \['name','photo','points','lifetime','lastLogin','cycle','awardAt','termsV','termsAt'\]/.test(r));
   ok('every update path is key-capped',      (r.match(/changed\(\)\.hasOnly/g)||[]).length===3);
   ok('create is key-capped',                 /neu\(\)\.keys\(\)\.hasOnly\(writableKeys\(\)\)/.test(r));
-  ok('account delete is console-only',       /allow delete: if false;/.test(r));
+  ok('own account delete allowed, banned frozen', /allow delete: if isOwner\(uid\) && resource\.data\.get\('banned', false\) != true;/.test(r));
   ok('catch-all denies everything else',     /match \/\{document=\*\*\}[\s\S]*?allow read, write: if false;/.test(r));
   ok('event url must be http(s)',            /url\.matches\('\^https\?:\/\/\.\*'\)/.test(r));
   ok('points pacing still enforced',         /gain\(\) \* 6 <=/.test(r));

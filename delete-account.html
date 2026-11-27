@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0d1417">
+<title>Delete my account | Maatram</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:16px;background:#0d1417;color:#e6f0ed;font:400 15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:440px;width:100%;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px 22px}
+h1{margin:0 0 8px;font-size:22px;color:#fff}
+p{margin:0 0 16px;color:#a9bcb8}
+button,a.b{display:block;box-sizing:border-box;width:100%;min-height:48px;margin:0 0 10px;border:0;border-radius:999px;font:inherit;font-weight:700;text-align:center;line-height:48px;cursor:pointer;text-decoration:none}
+#go{background:#ff5d6c;color:#1a0306}
+#go[disabled]{opacity:.5;cursor:default}
+a.b{background:rgba(255,255,255,.08);color:#e6f0ed}
+button:focus-visible,a.b:focus-visible{outline:2px solid #2fe38f;outline-offset:2px}
+#msg{min-height:1.5em;color:#2fe38f}
+#msg.err{color:#ff8a94}
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Delete my account</h1>
+<p id="info">Sign in to continue.</p>
+<p>This erases your profile, points, mood check-ins, survey answer, review and sports listings from Maatram. It cannot be undone.</p>
+<button id="go" disabled>Delete my account &amp; data</button>
+<a class="b" href="/">Cancel</a>
+<p id="msg" role="status" aria-live="polite"></p>
+</main>
+<script src="/firebase-config.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id), msg=(t,e)=>{$('msg').textContent=t;$('msg').className=e?'err':''};
+try{
+  const V='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{initializeApp,getApps,getApp},A,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+  const app=getApps().length?getApp():initializeApp(window.MAATRAM_FB), auth=A.getAuth(app), db=F.getFirestore(app);
+  A.onAuthStateChanged(auth,u=>{
+    $('info').textContent=u?'Signed in as '+(u.displayName||'your account')+'.':'You are signed out. Sign in on the login page first.';
+    $('go').disabled=!u;
+  });
+  $('go').onclick=async()=>{
+    const u=auth.currentUser; if(!u||!confirm('Delete your Maatram account and all its data for good?')) return;
+    $('go').disabled=true; msg('Working...');
+    try{
+      await A.reauthenticateWithPopup(u,new A.GoogleAuthProvider());   // deleteUser needs a fresh sign-in
+      const id=u.uid, del=async q=>{ for(const d of (await F.getDocs(q)).docs) await F.deleteDoc(d.ref); };
+      await del(F.collection(db,'users',id,'moods'));
+      await del(F.query(F.collection(db,'events'),F.where('by','==',id)));
+      for(const c of ['surveys','reviews','users']) await F.deleteDoc(F.doc(db,c,id));   // users last: rules for the rest read it
+      await A.deleteUser(u);
+      try{ Object.keys(localStorage).filter(k=>/^maatram/i.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(_){}
+      msg('Deleted. Redirecting...'); setTimeout(()=>location.replace('/'),1200);
+    }catch(e){ console.warn(e); msg(e&&e.code==='auth/popup-closed-by-user'?'Cancelled. Nothing was deleted.':'Could not finish. Reload and try again, or email maatram97@gmail.com.',true); $('go').disabled=false; }
+  };
+}catch(e){ console.warn(e); msg('Could not load sign-in. Check your connection.',true); }
+</script>
+</body>
+</html>

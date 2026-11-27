@@ -20,3 +20,9 @@ key.properties
 # Firebase
 .firebase/
 serviceAccount*.json
+
+# secrets
+.env
+.env.*
+*.pem
+*service-account*.json

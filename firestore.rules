@@ -127,8 +127,9 @@ service cloud.firestore {
                           && neu().get('lifetime', 0) == old().get('lifetime', 0))
                        );
 
-      /* Deleting an account is a console job, not a browser job. */
-      allow delete: if false;
+      /* A student can erase their own record (delete-account.html). A banned
+         account cannot: deleting it would wipe the ban. */
+      allow delete: if isOwner(uid) && resource.data.get('banned', false) != true;
     }
 
     /* ── daily mood check-in (mood.js) ──

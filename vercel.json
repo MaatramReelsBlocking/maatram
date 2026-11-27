@@ -49,7 +49,7 @@
       ]
     },
     {
-      "source": "/(login|auth-bridge|404).html",
+      "source": "/(login|auth-bridge|delete-account|404).html",
       "headers": [
         {
           "key": "X-Robots-Tag",
