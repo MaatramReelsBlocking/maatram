@@ -139,6 +139,21 @@
   #nameMsg{flex-basis:100%;font-size:12px;min-height:16px;color:var(--dim)}
   #signOut{background:transparent;border:1px solid var(--stroke);color:var(--dim)}
   #signOut:hover{color:var(--danger);border-color:rgba(255,93,115,.4)}
+  #ageGate{display:none;text-align:left}
+  #ageGate h2{font-family:var(--font-display);font-size:18px;margin:0 0 6px;color:var(--ink)}
+  #ageGate p{font-size:12.5px;color:var(--dim);line-height:1.5;margin:0 0 14px}
+  .age-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+  .age-btn{padding:11px 10px;border-radius:12px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s}
+  .age-btn.sel{border-color:var(--green);background:rgba(47,227,143,.12);color:var(--green)}
+  #parentBox{display:none;padding:12px 13px;border-radius:12px;border:1px solid rgba(47,227,143,.32);background:rgba(47,227,143,.06);margin:0 0 14px}
+  #parentBox label{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.45;color:var(--ink);cursor:pointer}
+  #parentBox input{width:17px;height:17px;margin-top:2px;accent-color:var(--green);flex-shrink:0;cursor:pointer}
+  #ageErr{font-size:12px;color:#ff7b7b;min-height:16px;margin:0 0 10px}
+  .age-acts{display:flex;gap:10px}
+  .age-acts button{flex:1;padding:11px 14px;border-radius:12px;border:none;font-size:13px;font-weight:700;cursor:pointer}
+  #ageGo{background:linear-gradient(90deg,var(--green),var(--blue));color:#04120f}
+  #ageCancel{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--stroke)}
+  #consentBadge{font-size:11.5px;color:var(--dim);margin:-8px 0 16px;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--stroke)}
   .hide-board{display:flex;align-items:center;gap:10px;margin:-10px 0 20px;padding:10px 13px;border-radius:12px;
     border:1px solid var(--stroke);background:rgba(255,255,255,.03);text-align:left;font-size:12.5px;color:var(--ink);cursor:pointer}
   .hide-board input{width:17px;height:17px;accent-color:var(--green);flex-shrink:0;cursor:pointer}
@@ -277,11 +292,32 @@ body{padding-top:52px!important}
     <div id="status"></div>
     <div class="privacy">We store your chosen nickname and Maatram points. Your Google profile photo is <b>not</b> published to other users (initials are shown instead), and you can hide yourself from the leaderboard anytime.<br>No ads. No tracking. Promise.</div>
   </div>
+  <!-- age & parent/guardian consent gate (DPDP Act Section 9) -->
+  <div id="ageGate" role="region" aria-label="Age and parental consent">
+    <h2>One quick privacy step</h2>
+    <p>Under India's DPDP Act, students under 18 need a parent or legal guardian to review our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and confirm consent. We only store your age group and consent timestamp — never your parent's ID or email.</p>
+    <div class="age-opts">
+      <button type="button" class="age-btn" id="ageUnder18">I am under 18</button>
+      <button type="button" class="age-btn" id="age18Plus">I am 18 or older</button>
+    </div>
+    <div id="parentBox">
+      <label for="parentChk">
+        <input id="parentChk" type="checkbox">
+        <span><b>Parent / Legal Guardian confirmation:</b> I am the parent or legal guardian of this student. I have read Maatram's Privacy Policy and consent to this student creating an account and using Maatram's focus tools.</span>
+      </label>
+    </div>
+    <div id="ageErr" role="alert"></div>
+    <div class="age-acts">
+      <button type="button" id="ageCancel">Cancel &amp; sign out</button>
+      <button type="button" id="ageGo">Confirm &amp; continue</button>
+    </div>
+  </div>
   <!-- signed-in -->
   <div id="me">
     <img id="meImg" alt="you" referrerpolicy="no-referrer" loading="lazy" decoding="async" width="72" height="72">
     <div class="nm" id="meName"></div>
-    <div class="em" id="meMail" data-clarity-mask="true"></div>
+    <div class="em" id="meMail"></div>
+    <div id="consentBadge"></div>
     <form id="nameForm">
       <label for="nameIn">Your nickname on Maatram (avoid your full name)</label>
       <input id="nameIn" maxlength="40" autocomplete="nickname" required>
@@ -371,13 +407,55 @@ async function boot(){
       }catch(e){ console.warn('profile write',e); }
       /* first sign-in: Terms + Privacy must be ticked before anything opens */
       if(!await window.maatramConsent(user.uid,db,{doc,getDoc,setDoc,serverTimestamp})){ await signOut(auth); return; }
-      $('meImg').src=user.photoURL||'';
-      $('meName').textContent=user.displayName||'Student';
-      $('nameIn').value=user.displayName||'';
-      $('meMail').textContent=user.email||'';
-      $('signin').style.display='none';
-      $('me').style.display='block';
+      const freshSnap=await getDoc(doc(db,'users',user.uid));
+      const fdata=freshSnap.exists()?freshSnap.data():{};
+      const hasAge=fdata.ageGroup==='18+'||(fdata.ageGroup==='under18'&&fdata.parentConsent===true);
+      const showProfile=(ag)=>{
+        $('ageGate').style.display='none';
+        $('signin').style.display='none';
+        $('meImg').src=user.photoURL||'';
+        $('meName').textContent=user.displayName||'Student';
+        $('nameIn').value=user.displayName||'';
+        $('meMail').textContent=user.email||'';
+        $('consentBadge').textContent=ag==='under18'
+          ?'DPDP status: Under 18 · Parent/guardian consent recorded ✓'
+          :'DPDP status: 18+ · Self-consent recorded ✓';
+        $('me').style.display='block';
+      };
+      if(!hasAge){
+        $('signin').style.display='none';
+        $('me').style.display='none';
+        $('ageGate').style.display='block';
+        let chosen='';
+        $('ageUnder18').classList.remove('sel');
+        $('age18Plus').classList.remove('sel');
+        $('parentBox').style.display='none';
+        $('parentChk').checked=false;
+        $('ageErr').textContent='';
+        $('ageUnder18').onclick=()=>{ chosen='under18'; $('ageUnder18').classList.add('sel'); $('age18Plus').classList.remove('sel'); $('parentBox').style.display='block'; $('ageErr').textContent=''; };
+        $('age18Plus').onclick=()=>{ chosen='18+'; $('age18Plus').classList.add('sel'); $('ageUnder18').classList.remove('sel'); $('parentBox').style.display='none'; $('parentChk').checked=false; $('ageErr').textContent=''; };
+        $('ageCancel').onclick=async()=>{ $('ageGate').style.display='none'; await signOut(auth); };
+        $('ageGo').onclick=async()=>{
+          if(!chosen){ $('ageErr').textContent='Please select your age group first.'; return; }
+          if(chosen==='under18'&&!$('parentChk').checked){ $('ageErr').textContent='A parent or legal guardian must tick the confirmation box.'; return; }
+          $('ageGo').disabled=true; $('ageErr').textContent='';
+          try{
+            await setDoc(doc(db,'users',user.uid),{
+              ageGroup:chosen,
+              parentConsent:chosen==='under18',
+              parentConsentAt:serverTimestamp()
+            },{merge:true});
+            showProfile(chosen);
+          }catch(err){
+            $('ageErr').textContent='Could not save consent: '+(err.code||err.message);
+          }
+          $('ageGo').disabled=false;
+        };
+        return;
+      }
+      showProfile(fdata.ageGroup);
     }else{
+      $('ageGate').style.display='none';
       $('signin').style.display='block';
       $('me').style.display='none';
     }

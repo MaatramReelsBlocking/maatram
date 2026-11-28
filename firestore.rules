@@ -51,13 +51,22 @@ service cloud.firestore {
        NOTE the absence of: email, phone, any contact field, any moderation
        field. A key that is not on this list is rejected outright. */
     function writableKeys() {
-      return ['name','photo','points','lifetime','lastLogin','cycle','awardAt','termsV','termsAt','hideBoard'];
+      return ['name','photo','points','lifetime','lastLogin','cycle','awardAt','termsV','termsAt','hideBoard','ageGroup','parentConsent','parentConsentAt'];
     }
 
     /* Terms + Privacy acceptance (consent.js): a short version tag and the server time it was ticked */
     function termsOk(keys) {
       return (!('termsV' in keys) || (neu().termsV is string && neu().termsV.size() <= 10))
           && (!('termsAt' in keys) || neu().termsAt == request.time);
+    }
+
+    /* Age group & parent/guardian consent declaration (login.html, DPDP Section 9).
+       No parent PII is ever stored here — only the enum, boolean flag, and server timestamp. */
+    function ageConsentOk(keys) {
+      return (!('ageGroup' in keys) || neu().ageGroup in ['18+', 'under18'])
+          && (!('parentConsent' in keys) || neu().parentConsent is bool)
+          && (!('parentConsentAt' in keys) || neu().parentConsentAt == request.time)
+          && (!('ageGroup' in keys) || neu().ageGroup != 'under18' || neu().get('parentConsent', false) == true);
     }
 
     function safeText(v, max) {
@@ -108,7 +117,8 @@ service cloud.firestore {
                     && (!('cycle' in neu()) || cycleOk(neu().cycle))
                     && (!('lifetime' in neu()) || neu().lifetime == 0)
                     && (!('awardAt' in neu()) || neu().awardAt == request.time)
-                    && termsOk(neu().keys());
+                    && termsOk(neu().keys())
+                    && ageConsentOk(neu().keys());
 
       allow update: if isOwner(uid)
                     && old().get('banned', false) != true   // a banned account is frozen
@@ -120,6 +130,7 @@ service cloud.firestore {
                     && (!('hideBoard' in changed()) || neu().hideBoard is bool)
                     && (!('lastLogin' in changed()) || neu().lastLogin is timestamp)
                     && termsOk(changed())
+                    && ageConsentOk(changed())
                     && (
                          // normal play: one award or one penalty per write.
                          // cycle and lifetime move only in the two roll branches.
