@@ -53,7 +53,7 @@
       ]
     },
     {
-      "source": "/(login|auth-bridge|404).html",
+      "source": "/(login|auth-bridge|404|verify).html",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "source": "/(login|auth-bridge).html",
+      "source": "/(login|auth-bridge|verify).html",
       "headers": [
         {
           "key": "Cache-Control",
