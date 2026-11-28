@@ -362,9 +362,9 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function initials(n){return esc(n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?')}
 
 function competes(v){ return !!v && v.banned!==true && v.hideBoard!==true; }
-/* only Google profile photos render; anything else (tracking pixels, old junk) shows initials */
-const PHOTO_RE=/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//;
-function photoOk(u){ return typeof u==='string' && u.length<=500 && PHOTO_RE.test(u); }
+/* PRIVACY: never render Google profile photos on the Leaderboard (even for older
+   accounts that still have a photo URL in Firestore). Initials are always shown instead. */
+function photoOk(){ return false; }
 
 let cloudUsers=[];   // this month's points  (users.points, only while users.cycle is this month)
 let cloudLife=[];    // all time              (users.lifetime + this month's points)
@@ -512,7 +512,7 @@ async function bootCloud(){
       cloudUsers=[]; cloudLife=[];
       all.forEach((v,id)=>{
         if(!competes(v))return;
-        const base={id,name:v.name||'Student',photo:v.photo||'',lifetimePoints:(v.lifetime||0)+(v.points||0)};
+        const base={id,name:v.name||'Student',photo:'',lifetimePoints:(v.lifetime||0)+(v.points||0)};
         cloudUsers.push({...base,points:v.cycle===cur?(v.points||0):0});
         cloudLife .push({...base,points:(v.lifetime||0)+(v.points||0)});});
       const byRank=(a,b)=>(b.points-a.points)||(a.id<b.id?-1:a.id>b.id?1:0);
