@@ -361,7 +361,7 @@ let myId=store.get('maatram_board_me')||null;
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function initials(n){return esc(n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?')}
 
-function competes(v){ return !!v && v.banned!==true; }
+function competes(v){ return !!v && v.banned!==true && v.hideBoard!==true; }
 /* only Google profile photos render; anything else (tracking pixels, old junk) shows initials */
 const PHOTO_RE=/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//;
 function photoOk(u){ return typeof u==='string' && u.length<=500 && PHOTO_RE.test(u); }

@@ -16,9 +16,11 @@ study rooms. Use your own account.
 - **Firestore rules.** `firestore.rules` is in the repo. Reads and writes that should be
   scoped to one user or one class are the highest-value target.
 - **Class codes.** Six characters. Joining a class you were not invited to is a real bug.
-- **Study rooms.** Sync runs over a public MQTT broker. Room contents are not private
-  against someone who guesses a room code — this is a known limitation, not a finding, but
-  anything worse than that is.
+- **Study rooms.** Sync runs over a public MQTT broker, but all room payloads are
+  end-to-end encrypted in the browser with AES-256-GCM (PBKDF2-derived key from the room code)
+  and published to a SHA-256 hashed topic (`maatram/r/<hash>`). Anyone who is given the room
+  code can derive the key and join; anything that leaks room contents without the code is a
+  valid finding.
 - **The Android accessibility service.** It can read window state and send global actions.
   Anything that lets another app drive it, or that leaks what the user opened, matters.
 

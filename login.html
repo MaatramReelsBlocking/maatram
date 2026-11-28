@@ -139,6 +139,12 @@
   #nameMsg{flex-basis:100%;font-size:12px;min-height:16px;color:var(--dim)}
   #signOut{background:transparent;border:1px solid var(--stroke);color:var(--dim)}
   #signOut:hover{color:var(--danger);border-color:rgba(255,93,115,.4)}
+  .hide-board{display:flex;align-items:center;gap:10px;margin:-10px 0 20px;padding:10px 13px;border-radius:12px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.03);text-align:left;font-size:12.5px;color:var(--ink);cursor:pointer}
+  .hide-board input{width:17px;height:17px;accent-color:var(--green);flex-shrink:0;cursor:pointer}
+  .hide-board span{flex:1;line-height:1.35}
+  .hide-board small{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+  #hideMsg{font-size:11.5px;color:var(--green);min-height:15px;margin:-14px 0 14px;text-align:left}
   .replay-link{display:inline-block;margin-top:16px;font-size:12.5px;color:var(--green);text-decoration:none;border-bottom:1px solid rgba(47,227,143,.35);padding-bottom:2px}
   .replay-link:hover{border-bottom-color:var(--green)}
   .danger-zone{margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,93,115,.22);text-align:left}
@@ -269,7 +275,7 @@ body{padding-top:52px!important}
       Continue with Google
     </button>
     <div id="status"></div>
-    <div class="privacy">We store your display name, profile photo and Maatram points, plus when you last signed in. Your name, photo and points appear on the leaderboard to other signed-in students.<br>No posts. No messages. No spying. Promise.</div>
+    <div class="privacy">We store your chosen nickname and Maatram points. Your Google profile photo is <b>not</b> published to other users (initials are shown instead), and you can hide yourself from the leaderboard anytime.<br>No ads. No tracking. Promise.</div>
   </div>
   <!-- signed-in -->
   <div id="me">
@@ -277,11 +283,16 @@ body{padding-top:52px!important}
     <div class="nm" id="meName"></div>
     <div class="em" id="meMail" data-clarity-mask="true"></div>
     <form id="nameForm">
-      <label for="nameIn">Your name on Maatram</label>
+      <label for="nameIn">Your nickname on Maatram (avoid your full name)</label>
       <input id="nameIn" maxlength="40" autocomplete="nickname" required>
       <button id="nameSave" type="submit">Save</button>
       <div id="nameMsg" role="status"></div>
     </form>
+    <label class="hide-board" for="hideBoard">
+      <input id="hideBoard" type="checkbox">
+      <span>Hide me from the Leaderboard<small>Your points and streaks still save privately.</small></span>
+    </label>
+    <div id="hideMsg" role="status"></div>
     <div class="act">
       <button id="goApp" onclick="var n='';try{n=sessionStorage.getItem('maatram_next')||'';sessionStorage.removeItem('maatram_next')}catch(e){}location.href=/^(?:[a-z0-9-]+\/)?[a-z0-9-]+\.html$/.test(n)?n:'index.html'">Enter Maatram</button>
       <button id="signOut">Sign out</button>
@@ -353,9 +364,10 @@ async function boot(){
         if(picked&&picked!==user.displayName) await updateProfile(user,{displayName:picked});
         await setDoc(ref,{
           name:picked||cleanName(String(user.displayName||'').split(' ')[0]),   /* first name only by default (students are minors) */
-          photo:user.photoURL||'',
-          ...(snap.exists()?{}:{points:0})
+          photo:'',                                                            /* never publish minors' Google photos to the leaderboard */
+          ...(snap.exists()?{}:{points:0,hideBoard:false})
         },{merge:true});
+        $('hideBoard').checked=!!(snap.exists()&&snap.data().hideBoard===true);
       }catch(e){ console.warn('profile write',e); }
       /* first sign-in: Terms + Privacy must be ticked before anything opens */
       if(!await window.maatramConsent(user.uid,db,{doc,getDoc,setDoc,serverTimestamp})){ await signOut(auth); return; }
@@ -407,6 +419,21 @@ async function boot(){
       msg.textContent='Saved ✓';
     }catch(err){ msg.textContent='Could not save: '+(err.code||err.message); }
     $('nameSave').disabled=false;
+  };
+
+  /* ── Leaderboard privacy opt-out ── */
+  $('hideBoard').onchange=async()=>{
+    const user=auth.currentUser, cb=$('hideBoard'), hm=$('hideMsg');
+    if(!user) return;
+    cb.disabled=true; hm.textContent='Updating…';
+    try{
+      await setDoc(doc(db,'users',user.uid),{hideBoard:cb.checked},{merge:true});
+      hm.textContent=cb.checked?'Hidden from Leaderboard ✓':'Visible on Leaderboard ✓';
+    }catch(err){
+      cb.checked=!cb.checked;
+      hm.textContent='Could not update: '+(err.code||err.message);
+    }
+    cb.disabled=false;
   };
 
   /* ── Self-service Delete Account & Data (DPDP right to erasure) ── */

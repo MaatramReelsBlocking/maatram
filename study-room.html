@@ -460,22 +460,57 @@ let retryDelay=2000;
    wildcards, so an unfiltered code of "#" would subscribe the joiner to every
    room on the broker. Only A-Z and 0-9 ever reach the topic. */
 const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
-const topicFor=code=>'maatram/room/'+cleanCode(code);
+/* SECURITY: End-to-end encrypt all room traffic in the browser (AES-256-GCM)
+   and publish to a SHA-256 hashed topic so wildcard subscribers on the public
+   MQTT broker cannot harvest room codes or read chat/strikes. */
+let roomKey=null, roomTopic='';
+const b64e=buf=>{ let s=''; const a=new Uint8Array(buf); for(let i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); };
+const b64d=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
 
-function connect(code){
+async function initRoomCrypto(code){
+  const cleanC=cleanCode(code);
+  const enc=new TextEncoder();
+  const digest=await crypto.subtle.digest('SHA-256',enc.encode('maatram-topic-v1:'+cleanC));
+  const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  roomTopic='maatram/r/'+hex.slice(0,24);
+  const base=await crypto.subtle.importKey('raw',enc.encode(cleanC),'PBKDF2',false,['deriveKey']);
+  roomKey=await crypto.subtle.deriveKey(
+    {name:'PBKDF2',salt:enc.encode('maatram-e2ee-v1:'+cleanC),iterations:100000,hash:'SHA-256'},
+    base,
+    {name:'AES-GCM',length:256},
+    false,
+    ['encrypt','decrypt']
+  );
+}
+
+async function handleEncryptedPayload(raw){
+  if(!roomKey) return;
+  try{
+    const env=JSON.parse(raw.toString());
+    if(!env || env.v!==1 || typeof env.iv!=='string' || typeof env.ct!=='string') return;
+    if(env.iv.length>32 || env.ct.length>4096) return;
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},roomKey,b64d(env.ct));
+    onMsg(JSON.parse(new TextDecoder().decode(pt)));
+  }catch(_){ /* wrong key or tampered packet — drop silently */ }
+}
+
+async function connect(code){
   roomCode=code;
   if(client){ const c=client; client=null; try{c.end(true)}catch(_){}}
   setBadge('','Finding your room…');
   if(!window.mqtt){ setBadge('err','Offline'); return; }   /* MQTT library blocked / offline */
+  if(!(window.crypto && crypto.subtle)){ setBadge('err','HTTPS required'); return; }
+  try{ await initRoomCrypto(code); }catch(_){ setBadge('err','Crypto error'); return; }
+  if(!inRoom || roomCode!==code) return;
   const me=client=mqtt.connect(BROKER,{clientId:'maatram_'+myId,keepalive:30,reconnectPeriod:0,connectTimeout:8000});
   client.on('connect',()=>{
-    retryDelay=2000; setBadge('live','Connected');
-    client.subscribe(topicFor(code),()=>{ 
+    retryDelay=2000; setBadge('live','Connected · E2EE');
+    client.subscribe(roomTopic,()=>{
       if(inRoom) sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed(),reintro:true});
     });
   });
-  client.on('message',(t,payload)=>{ try{ onMsg(JSON.parse(payload.toString())); }catch(_){} });
-  const fail=()=>{ 
+  client.on('message',(t,payload)=>{ handleEncryptedPayload(payload); });
+  const fail=()=>{
     if(!inRoom || me!==client) return;   /* left, or an older client being replaced */
     setBadge('err','Reconnecting…');
     setTimeout(()=>{ if(inRoom && me===client) connect(roomCode); },retryDelay);
@@ -484,9 +519,16 @@ function connect(code){
   client.on('close',fail); client.on('error',()=>{});
 }
 
-function sendMsg(obj){
-  obj._id=myId;
-  if(client && client.connected) client.publish(topicFor(roomCode),JSON.stringify(obj));
+async function sendMsg(obj){
+  if(!client || !client.connected || !roomKey || !roomTopic) return;
+  const targetClient=client, targetTopic=roomTopic, key=roomKey;
+  try{
+    const payload=Object.assign({},obj,{_id:myId});
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const pt=new TextEncoder().encode(JSON.stringify(payload));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,pt);
+    if(targetClient.connected) targetClient.publish(targetTopic,JSON.stringify({v:1,iv:b64e(iv),ct:b64e(ct)}));
+  }catch(_){}
 }
 
 /* SECURITY: every field below arrives from wss://broker.emqx.io, which is an
@@ -644,10 +686,13 @@ function leaveRoom(kicked=false){
   sessDel(); store.del('maatram_room_alive');
   clearTimeout(focusBonusTimer); clearTimeout(aloneT); closeInvite();
   if(kicked) window.maatramAward(-30,'Struck out');
-  sendMsg({type:'bye',name:myName});
+  const byeClient=client;
+  sendMsg({type:'bye',name:myName}).finally(()=>{
+    if(byeClient){try{byeClient.end(true)}catch(_){}}
+  });
+  client=null; roomKey=null; roomTopic='';
   clearInterval(clockTick); clockTick=null;
   peers=Object.create(null);
-  if(client){try{client.end(true)}catch(_){} client=null;}
   setBadge('','Idle');
   $('room').style.display='none';
   $('lobby').style.display='block';

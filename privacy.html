@@ -232,7 +232,7 @@ body{padding-top:52px!important}
 
   <div class="hero">
     <h1>PRIVACY POLICY</h1>
-    <p>Last updated 27 November 2026</p>
+    <p>Last updated 28 November 2026</p>
   </div>
 
   <section class="contact">
@@ -243,23 +243,23 @@ body{padding-top:52px!important}
   <section class="contact">
     <h2 class="c-h">Data we collect</h2>
     <p class="c-sub"><b>Account data:</b> when you sign in with Google, we receive your name, email address and profile photo from Google to create your Maatram account.<br><br>
-    <b>Your Maatram profile (Firestore):</b> when you sign in, your user record stores your name, profile photo, points, lifetime points, last login time, the current monthly cycle, your Terms &amp; Privacy consent timestamp, and the time of your last points award, plus an archive of each past month's points.<br><br>
+    <b>Your Maatram profile (Firestore):</b> when you sign in, your user record stores your chosen nickname (defaulting to your first name only), points, lifetime points, last login time, the current monthly cycle, your leaderboard visibility preference, your Terms &amp; Privacy consent timestamp, and the time of your last points award, plus an archive of each past month's points. Your Google profile photo is <b>not</b> published to Firestore by default — initials are shown on the Leaderboard instead.<br><br>
     <b>Daily mood check-ins, reviews &amp; survey answers (Firestore):</b> if you use the daily mood check-in, your mood entries are stored privately under your account (only you can read or delete them). If you leave a rating/review or submit the optional feedback survey, those responses are stored under your account ID so aggregate ratings can be displayed.<br><br>
     <b>Sports Corner listings:</b> if you sign in and list an event, we store its title, sport, city, date, venue, organiser, registration link, the time it was created and your user ID as the author. Listings are visible to signed-in users on the Sports Corner page. If you let the browser share your location, it is only used on your device to pick the nearest city; your coordinates are not sent to us.<br><br>
-    <b>Study Rooms:</b> room names, avatars, chat messages, timer state and strike events are sent through a public MQTT relay (broker.emqx.io) so everyone in the room sees them live. The room code acts as the channel, so anyone who knows the code can see that traffic. They are not stored in Firestore. Do not share personal information in Study Room chat.<br><br>
+    <b>Study Rooms:</b> room names, avatars, chat messages, timer state and strike events are end-to-end encrypted in your browser (AES-256-GCM with a key derived from the room code) and sent over a SHA-256 hashed topic on the MQTT relay (broker.emqx.io), so third parties and the relay cannot read room contents or harvest room codes. Anyone you share the room code with can join and decrypt that room, so only share codes with friends you trust and avoid posting sensitive personal details in chat. Messages are never stored in Firestore.<br><br>
     <b>Wellness:</b> your meal-plan answers, 7-day plan and daily checks stay in your browser on this device. Only the points you earn from the daily checks are added to your Maatram points.<br><br>
     <b>Linked devices:</b> if you link devices, the lock's end time, length and which device started it are stored in our database under your link code. Nothing else is attached to the code.<br><br>
     <b>Focuz chat:</b> questions you type are sent to an AI provider (Google Gemini, NVIDIA or Vercel AI Gateway) to write the answer. Maatram does not save them.<br><br>
     <b>Feedback form:</b> messages are delivered to our email by FormSubmit (formsubmit.co).<br><br>
     We do not collect payment information, location history, contacts, or anything from apps outside Maatram itself.<br><br>
     <b>Maatram Hard Lock Chrome extension (optional):</b> while installed, it counts the minutes you spend on Instagram, Snapchat, TikTok, YouTube, X and Facebook in Chrome (only while that tab is active, Chrome is focused and you are not idle). It cannot see any other website. The minute totals are kept in the extension's local storage for 35 days and are only passed to maatram.co.in on your own computer when you open the Stats page, where they stay in your browser. They are not uploaded to our servers.<br><br>
-    <b>Site analytics (Microsoft Clarity):</b> on maatram.co.in we use Microsoft Clarity to see, without names, how pages are used — clicks, scrolls and anonymised session replays — so we can fix confusing parts of the site. Text you type is masked and never recorded. Clarity sets its own cookies; see <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">Microsoft's privacy statement</a>.<br><br>
+    <b>No session replays or tracking cookies:</b> Maatram does not use Microsoft Clarity, ad pixels, or third-party session-replay trackers.<br><br>
     <b>Site analytics (Vercel):</b> the site is hosted on Vercel and uses Vercel Web Analytics and Vercel Speed Insights, which record page views and page-load performance so we can see which pages are used and how fast they load. See <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener">Vercel's privacy policy</a>.</p>
   </section>
 
   <section class="contact">
     <h2 class="c-h">Where it's stored</h2>
-    <p class="c-sub">Your sign-in (Google account email, name and photo) is handled by Firebase Authentication, and your profile and Sports Corner listings live in Google Firebase Firestore; both are third-party services run by Google. Your name, photo and points are visible to other signed-in users on the Leaderboard. Screen-time figures you type into the Stats page, timer sessions and streaks, App Gate and Hard Lock activity (except a linked-device lock time), your Wellness plan and checks, and settings such as Performance mode or theme are stored only in your browser's local storage and are not uploaded.</p>
+    <p class="c-sub">Your sign-in (Google account email, name and photo) is handled by Firebase Authentication, and your profile and Sports Corner listings live in Google Firebase Firestore; both are third-party services run by Google. Unless you turn on <b>Hide me from the Leaderboard</b> on your Profile page, only your chosen nickname (with initials instead of your photo) and points are visible to other signed-in users on the Leaderboard. Screen-time figures you type into the Stats page, timer sessions and streaks, App Gate and Hard Lock activity (except a linked-device lock time), your Wellness plan and checks, and settings such as Performance mode or theme are stored only in your browser's local storage and are not uploaded.</p>
   </section>
 
   <section class="contact">
@@ -290,7 +290,7 @@ body{padding-top:52px!important}
 
   <section class="contact">
     <h2 class="c-h">Children &amp; students (under 18)</h2>
-    <p class="c-sub">Maatram is built for students and may be used by users under 18 with the knowledge and consent of a parent or guardian. We do not show targeted advertisements, do not run behavioural tracking for advertising, and do not sell or profile student data. Other signed-in users only see what is described above: your chosen display name (defaulting to your first name only), profile photo, and points on the Leaderboard, anything you post in a Study Room while others share your room code, and any Sports Corner event you list.</p>
+    <p class="c-sub">Maatram is built for students and may be used by users under 18 with the knowledge and consent of a parent or guardian. We do not show targeted advertisements, do not run behavioural tracking for advertising, and do not sell or profile student data. Other signed-in users only see what is described above: your chosen nickname (defaulting to your first name only, with initials instead of a profile photo) and points on the Leaderboard unless you opt out on your Profile page, anything you post in an encrypted Study Room with friends who have your room code, and any Sports Corner event you list.</p>
   </section>
 
   <section class="contact">
