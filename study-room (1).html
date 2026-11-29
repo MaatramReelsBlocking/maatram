@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function(){
+  var KEY='maatram_perf';
+  var weak = matchMedia('(pointer:coarse)').matches
+          || innerWidth<820
+          || (navigator.hardwareConcurrency||8)<=4
+          || (navigator.deviceMemory||8)<=4;
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(_){}
+  var on = saved===null ? weak : saved==='1';
+  window.MAATRAM_PERF = on;
+  try{ if(saved===null) localStorage.setItem(KEY, on?'1':'0'); }catch(_){}
+  document.documentElement.classList.toggle('perf', on);
+})();
+</script>
+<meta charset="UTF-8">
+<script src="/firebase-config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Room — Maatram Free Focus &amp; Productivity App</title>
+<meta name="description" content="Live peer-to-peer study rooms with shared focus timers, real-time accountability, and chat on Maatram.">
+<meta name="theme-color" content="#06090B">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --ink:#eafff6;--dim:#7da99b;--green:#2fe38f;--blue:#37b6ff;--gold:#ffd166;--danger:#ff5d73;
+    --card:rgba(12,28,24,.76);--stroke:rgba(47,227,143,.18);
+    --font-display:'Sora',sans-serif;--font-body:'Inter',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:#040a08;color:var(--ink);font-family:var(--font-body);
+    min-height:100vh;padding-top:68px;padding-bottom:80px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px}
+  .hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .hdr h1{
+    font-family:var(--font-display);font-size:clamp(24px,4vw,36px);font-weight:900;
+    background:linear-gradient(90deg,var(--green),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .status-pill{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    font-size:12px;font-weight:700;border:1px solid var(--stroke);background:var(--card);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .dot.live{background:var(--green)}
+  .dot.err{background:var(--danger)}
+  .panel{
+    border:1px solid var(--stroke);background:var(--card);border-radius:20px;padding:20px;margin-bottom:18px;
+  }
+  .join-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+  label{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  input,select{
+    width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--stroke);
+    background:rgba(4,12,10,.85);color:var(--ink);font-family:inherit;font-size:14px;
+  }
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px}
+  button{
+    padding:10px 18px;border-radius:999px;border:none;cursor:pointer;font-weight:800;font-size:12px;
+    letter-spacing:.7px;text-transform:uppercase;background:linear-gradient(90deg,var(--green),var(--blue));color:#04120f;
+  }
+  button.secondary{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--stroke)}
+  button.warn{background:rgba(255,93,115,.16);color:#ff9aa8;border:1px solid rgba(255,93,115,.35)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .room-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+  @media(max-width:780px){.room-grid{grid-template-columns:1fr}}
+  .timer-box{text-align:center;padding:18px;border-radius:16px;background:rgba(0,0,0,.32);border:1px solid var(--stroke);margin-bottom:16px}
+  .timer-mode{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--blue);font-weight:800}
+  .timer-clock{font-family:var(--font-display);font-size:48px;font-weight:900;margin:6px 0}
+  .roster{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .member{
+    display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;
+    background:rgba(255,255,255,.04);border:1px solid var(--stroke);font-size:13px;
+  }
+  .chat-log{
+    height:260px;overflow-y:auto;padding:12px;border-radius:14px;background:rgba(0,0,0,.35);
+    border:1px solid var(--stroke);margin-bottom:12px;display:flex;flex-direction:column;gap:8px;
+  }
+  .msg{font-size:13px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+  .msg.sys{color:var(--gold);background:rgba(255,209,102,.08)}
+  .msg b{color:var(--green)}
+  .chat-form{display:flex;gap:8px}
+  .chat-form input{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <h1>Study Room</h1>
+    <div class="status-pill" id="statusPill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Disconnected</span>
+    </div>
+  </div>
+
+  <section class="panel" id="joinPanel">
+    <div class="join-grid">
+      <div>
+        <label for="roomCodeInput">Room Code</label>
+        <input id="roomCodeInput" type="text" placeholder="e.g. physics-sprint-97" autocomplete="off">
+      </div>
+      <div>
+        <label for="roomPassInput">Room Password (Optional)</label>
+        <input id="roomPassInput" type="password" placeholder="Shared with your study group" autocomplete="off">
+      </div>
+      <div>
+        <label for="nickInput">Display Name</label>
+        <input id="nickInput" type="text" placeholder="Student" maxlength="32">
+      </div>
+      <div>
+        <label for="avatarSelect">Avatar</label>
+        <select id="avatarSelect">
+          <option value="📘">📘 Notebook</option>
+          <option value="⚡">⚡ Focus</option>
+          <option value="🦉">🦉 Night Owl</option>
+          <option value="🎯">🎯 Target</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="joinBtn" type="button">Join Room</button>
+      <button id="leaveBtn" type="button" class="secondary" disabled>Leave Room</button>
+    </div>
+  </section>
+
+  <section class="panel" id="roomWorkspace" hidden>
+    <div class="room-grid">
+      <div>
+        <div class="timer-box">
+          <div class="timer-mode" id="timerModeLabel">Focus · Paused</div>
+          <div class="timer-clock" id="timerClock">25:00</div>
+          <div class="btn-row" style="justify-content:center">
+            <button id="toggleTimerBtn" type="button">Start Timer</button>
+            <button id="switchModeBtn" type="button" class="secondary">Switch Mode</button>
+            <button id="strikeBtn" type="button" class="warn">Send Strike Alert</button>
+          </div>
+        </div>
+        <label>Active Participants (<span id="rosterCount">0</span>)</label>
+        <div class="roster" id="rosterList"></div>
+      </div>
+
+      <div>
+        <label>Peer-to-Peer Room Chat</label>
+        <div class="chat-log" id="chatLog"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Message your study group (no personal info)" maxlength="400" required>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { joinRoom } from 'https://esm.run/trystero/firebase';
+
+const firebaseApp = getApps().length ? getApp() : initializeApp(window.MAATRAM_FB || {});
+const auth = getAuth(firebaseApp);
+
+let currentUser = null;
+let activeRoom = null;
+let profileState = null;
+let timerState = null;
+let sendChat = null;
+let sendStrike = null;
+let tickerInterval = null;
+
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const roomCodeInput = document.getElementById('roomCodeInput');
+const roomPassInput = document.getElementById('roomPassInput');
+const nickInput = document.getElementById('nickInput');
+const avatarSelect = document.getElementById('avatarSelect');
+const joinBtn = document.getElementById('joinBtn');
+const leaveBtn = document.getElementById('leaveBtn');
+const roomWorkspace = document.getElementById('roomWorkspace');
+const rosterList = document.getElementById('rosterList');
+const rosterCount = document.getElementById('rosterCount');
+const chatLog = document.getElementById('chatLog');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const timerModeLabel = document.getElementById('timerModeLabel');
+const timerClock = document.getElementById('timerClock');
+const toggleTimerBtn = document.getElementById('toggleTimerBtn');
+const switchModeBtn = document.getElementById('switchModeBtn');
+const strikeBtn = document.getElementById('strikeBtn');
+
+function setStatus(mode, text) {
+  statusDot.className = 'dot' + (mode ? ' ' + mode : '');
+  statusText.textContent = text;
+}
+
+function appendSystemMessage(text) {
+  const el = document.createElement('div');
+  el.className = 'msg sys';
+  el.textContent = text;
+  chatLog.appendChild(el);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function appendChatMessage(senderName, senderAvatar, text) {
+  const el = document.createElement('div');
+  el.className = 'msg';
+  const badge = document.createElement('b');
+  badge.textContent = `${senderAvatar || '📘'} ${senderName || 'Student'}: `;
+  const body = document.createElement('span');
+  body.textContent = text;
+  el.appendChild(badge);
+  el.appendChild(body);
+  chatLog.appendChild(el);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function renderRoster(allProfiles) {
+  const entries = Object.entries(allProfiles || {});
+  rosterCount.textContent = String(entries.length);
+  rosterList.innerHTML = '';
+  for (const [peerOrUserId, data] of entries) {
+    if (!data) continue;
+    const item = document.createElement('div');
+    item.className = 'member';
+    item.textContent = `${data.avatar || '📘'} ${data.name || peerOrUserId.slice(0, 6)}`;
+    rosterList.appendChild(item);
+  }
+}
+
+function getDefaultDurationMs(mode) {
+  return mode === 'break' ? 5 * 60 * 1000 : 25 * 60 * 1000;
+}
+
+function renderTimer() {
+  const current = timerState ? timerState.get() : { running: false, endTime: null, mode: 'focus' };
+  const mode = (current && current.mode) || 'focus';
+  const running = Boolean(current && current.running && current.endTime);
+  let remainingMs = getDefaultDurationMs(mode);
+
+  if (running) {
+    remainingMs = Math.max(0, current.endTime - Date.now());
+    if (remainingMs === 0 && timerState) {
+      timerState.set(prev => ({ ...(prev || {}), running: false, endTime: null }));
+    }
+  }
+
+  const totalSec = Math.ceil(remainingMs / 1000);
+  const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+  timerClock.textContent = `${mins}:${secs}`;
+  timerModeLabel.textContent = `${mode === 'break' ? 'Short Break' : 'Focus'} · ${running ? 'Running' : 'Paused'}`;
+  toggleTimerBtn.textContent = running ? 'Pause Timer' : 'Start Timer';
+}
+
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  if (user && !nickInput.value.trim()) {
+    nickInput.value = (user.displayName || 'Student').split(' ')[0];
+  }
+});
+
+async function handleJoinRoom() {
+  const roomCode = roomCodeInput.value.trim();
+  if (!roomCode) {
+    roomCodeInput.focus();
+    return;
+  }
+  if (activeRoom) {
+    await handleLeaveRoom();
+  }
+
+  const roomPassword = roomPassInput.value || undefined;
+  const displayName = (nickInput.value.trim() || (currentUser && currentUser.displayName) || 'Student').slice(0, 32);
+  const avatar = avatarSelect.value || '📘';
+
+  setStatus('', 'Connecting via Firebase signaling...');
+  joinBtn.disabled = true;
+
+  try {
+    const room = joinRoom(
+      { firebaseApp, rootPath: '__trystero__', password: roomPassword },
+      roomCode
+    );
+    activeRoom = room;
+
+    room.onUserJoin((userId) => {
+      appendSystemMessage(`Peer joined (${String(userId).slice(0, 8)}).`);
+      if (profileState) {
+        renderRoster(profileState.getAll());
+      }
+    });
+
+    room.onUserLeave((userId) => {
+      appendSystemMessage(`Peer left (${String(userId).slice(0, 8)}).`);
+      if (profileState) {
+        renderRoster(profileState.getAll());
+      }
+    });
+
+    room.onError((err) => {
+      console.error('Trystero room error:', err);
+      setStatus('err', 'Connection error');
+      appendSystemMessage(`Room error: ${err && err.message ? err.message : 'Unable to connect'}`);
+    });
+
+    // Participants / avatars per-user state
+    profileState = room.makeUserState('profile', { name: displayName, avatar });
+    profileState.set({ name: displayName, avatar });
+    profileState.onChange(() => {
+      renderRoster(profileState.getAll());
+    });
+    renderRoster(profileState.getAll());
+
+    // Shared timer state synced automatically for late joiners
+    timerState = room.makeState('timer', { running: false, endTime: null, mode: 'focus' });
+    timerState.onChange(() => {
+      renderTimer();
+    });
+    renderTimer();
+
+    // Chat messages & strike events
+    const [sendChatAction, onChatMessage] = room.makeAction('chat');
+    const [sendStrikeAction, onStrikeMessage] = room.makeAction('strike');
+    sendChat = sendChatAction;
+    sendStrike = sendStrikeAction;
+
+    onChatMessage((payload, peerId) => {
+      const profiles = profileState ? profileState.getAll() : {};
+      const peerProfile = profiles[peerId] || {};
+      appendChatMessage(
+        payload.name || peerProfile.name || 'Peer',
+        payload.avatar || peerProfile.avatar || '📘',
+        payload.text || ''
+      );
+    });
+
+    onStrikeMessage((payload, peerId) => {
+      const profiles = profileState ? profileState.getAll() : {};
+      const peerProfile = profiles[peerId] || {};
+      const who = payload.name || peerProfile.name || 'A peer';
+      appendSystemMessage(`⚠️ Strike alert from ${who}: ${payload.reason || 'Distraction check-in'}`);
+    });
+
+    tickerInterval = window.setInterval(renderTimer, 500);
+    roomWorkspace.hidden = false;
+    leaveBtn.disabled = false;
+    setStatus('live', `Connected · ${roomCode}`);
+    appendSystemMessage(`Joined room "${roomCode}" over peer-to-peer WebRTC.`);
+  } catch (err) {
+    console.error('Failed to join Study Room:', err);
+    setStatus('err', 'Join failed');
+    joinBtn.disabled = false;
+    appendSystemMessage(`Could not join room: ${err && err.message ? err.message : err}`);
+  }
+}
+
+async function handleLeaveRoom() {
+  if (tickerInterval) {
+    clearInterval(tickerInterval);
+    tickerInterval = null;
+  }
+  const roomToLeave = activeRoom;
+  activeRoom = null;
+  profileState = null;
+  timerState = null;
+  sendChat = null;
+  sendStrike = null;
+
+  if (roomToLeave) {
+    try {
+      await roomToLeave.leave();
+    } catch (err) {
+      console.warn('Error leaving room:', err);
+    }
+  }
+
+  roomWorkspace.hidden = true;
+  leaveBtn.disabled = true;
+  joinBtn.disabled = false;
+  rosterList.innerHTML = '';
+  rosterCount.textContent = '0';
+  setStatus('', 'Disconnected');
+}
+
+joinBtn.addEventListener('click', handleJoinRoom);
+leaveBtn.addEventListener('click', handleLeaveRoom);
+
+nickInput.addEventListener('change', () => {
+  if (!profileState) return;
+  const name = (nickInput.value.trim() || 'Student').slice(0, 32);
+  profileState.set(prev => ({ ...(prev || {}), name, avatar: avatarSelect.value || '📘' }));
+});
+
+avatarSelect.addEventListener('change', () => {
+  if (!profileState) return;
+  profileState.set(prev => ({
+    ...(prev || {}),
+    name: (nickInput.value.trim() || 'Student').slice(0, 32),
+    avatar: avatarSelect.value || '📘'
+  }));
+});
+
+toggleTimerBtn.addEventListener('click', () => {
+  if (!timerState) return;
+  const current = timerState.get() || { running: false, endTime: null, mode: 'focus' };
+  const mode = current.mode || 'focus';
+  if (current.running && current.endTime) {
+    timerState.set({ running: false, endTime: null, mode });
+  } else {
+    timerState.set({ running: true, endTime: Date.now() + getDefaultDurationMs(mode), mode });
+  }
+});
+
+switchModeBtn.addEventListener('click', () => {
+  if (!timerState) return;
+  const current = timerState.get() || { running: false, endTime: null, mode: 'focus' };
+  const nextMode = current.mode === 'focus' ? 'break' : 'focus';
+  timerState.set({ running: false, endTime: null, mode: nextMode });
+});
+
+strikeBtn.addEventListener('click', () => {
+  if (!sendStrike) return;
+  const name = (nickInput.value.trim() || 'Student').slice(0, 32);
+  const payload = { name, reason: 'Distraction alert', at: Date.now() };
+  sendStrike(payload);
+  appendSystemMessage(`⚠️ Strike alert sent by ${name}.`);
+});
+
+chatForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = chatInput.value.trim();
+  if (!text || !sendChat) return;
+  const name = (nickInput.value.trim() || 'Student').slice(0, 32);
+  const avatar = avatarSelect.value || '📘';
+  const payload = { name, avatar, text, at: Date.now() };
+  sendChat(payload);
+  appendChatMessage(name, avatar, text);
+  chatInput.value = '';
+});
+
+window.addEventListener('beforeunload', () => {
+  if (activeRoom) {
+    activeRoom.leave().catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
