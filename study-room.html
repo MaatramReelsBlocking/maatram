@@ -2,10 +2,6 @@
 <html lang="en">
 <head>
 <script>
-/* ══ MAATRAM Performance Mode — shared across all pages ══
-   Sets window.MAATRAM_PERF (true = performance/low-lag mode) BEFORE any
-   page canvas code runs, so each page's LITE flag can honor it.
-   Default: ON for weak/old devices, user can override and it persists. */
 (function(){
   var KEY='maatram_perf';
   var weak = matchMedia('(pointer:coarse)').matches
@@ -19,1050 +15,434 @@
   document.documentElement.classList.toggle('perf', on);
 })();
 </script>
-
 <meta charset="UTF-8">
 <script src="/firebase-config.js"></script>
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Virtual Study Rooms — Focus With Friends | Maatram</title>
-
-<!-- ══════════════ SEO / social metadata (Maatram) ══════════════ -->
-<meta name="description" content="Join a live Maatram study room with up to five friends. Timers stay in sync, distractions are visible to everyone and in-room chat keeps you accountable.">
-<meta name="author" content="Maatram">
-<meta name="publisher" content="Maatram">
-<meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
-<meta name="googlebot" content="index, follow, max-image-preview:large, max-video-preview:-1">
-<link rel="canonical" href="https://maatram.co.in/study-room.html">
-<link rel="alternate" hreflang="en" href="https://maatram.co.in/study-room.html">
-<link rel="alternate" hreflang="x-default" href="https://maatram.co.in/study-room.html">
+<title>Study Room — Maatram Free Focus &amp; Productivity App</title>
+<meta name="description" content="Live peer-to-peer study rooms with shared focus timers, real-time accountability, and chat on Maatram.">
 <meta name="theme-color" content="#06090B">
 <meta name="color-scheme" content="dark">
-<meta name="application-name" content="Maatram">
-<meta name="apple-mobile-web-app-title" content="Maatram">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
-
-<!-- icons + PWA manifest -->
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-
-<!-- Open Graph (WhatsApp / Facebook / LinkedIn) -->
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Maatram">
-<meta property="og:locale" content="en_IN">
-<meta property="og:url" content="https://maatram.co.in/study-room.html">
-<meta property="og:title" content="Virtual Study Rooms — Focus With Friends | Maatram">
-<meta property="og:description" content="Join a live Maatram study room with up to five friends. Timers stay in sync, distractions are visible to everyone and in-room chat keeps you accountable.">
-<meta property="og:image" content="https://maatram.co.in/og-image.png">
-<meta property="og:image:secure_url" content="https://maatram.co.in/og-image.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Maatram — bringing a change in you. Screen-time control, focus timers and study rooms for students.">
-
-<!-- Twitter / X card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@maatram_97">
-<meta name="twitter:creator" content="@maatram_97">
-<meta name="twitter:title" content="Virtual Study Rooms — Focus With Friends | Maatram">
-<meta name="twitter:description" content="Join a live Maatram study room with up to five friends. Timers stay in sync, distractions are visible to everyone and in-room chat keeps you accountable.">
-<meta name="twitter:image" content="https://maatram.co.in/og-image.png">
-<meta name="twitter:image:alt" content="Maatram — screen-time control, focus timers and study rooms for students.">
-
-<!-- speed: warm up third-party origins early -->
-<link rel="dns-prefetch" href="https://fonts.googleapis.com">
-<link rel="dns-prefetch" href="https://fonts.gstatic.com">
-
-<!-- structured data -->
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://maatram.co.in/#org","name":"Maatram","url":"https://maatram.co.in/","logo":{"@type":"ImageObject","url":"https://maatram.co.in/icon-512.png","width":512,"height":512},"slogan":"Bringing a change in you","email":"maatram97@gmail.com","foundingDate":"2026","description":"Maatram is a free, open-source screen-time and focus platform built by students for students.","sameAs":["https://www.instagram.com/maatram_official97/","https://x.com/maatram_97","https://www.linkedin.com/in/maatram-exe-10b295423/","https://github.com/MaatramReelsBlocking/maatram","https://www.reddit.com/user/Maatram97/"]},{"@type":"WebSite","@id":"https://maatram.co.in/#website","url":"https://maatram.co.in/","name":"Maatram","alternateName":"Maatram — Bringing a change in you","inLanguage":"en","publisher":{"@id":"https://maatram.co.in/#org"}},{"@type":"WebPage","@id":"https://maatram.co.in/study-room.html#webpage","url":"https://maatram.co.in/study-room.html","name":"Virtual Study Rooms — Focus With Friends | Maatram","description":"Join a live Maatram study room with up to five friends. Timers stay in sync, distractions are visible to everyone and in-room chat keeps you accountable.","inLanguage":"en","isPartOf":{"@id":"https://maatram.co.in/#website"},"about":{"@id":"https://maatram.co.in/#org"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://maatram.co.in/og-image.png"},"breadcrumb":{"@id":"https://maatram.co.in/study-room.html#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://maatram.co.in/study-room.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://maatram.co.in/"},{"@type":"ListItem","position":2,"name":"Study rooms","item":"https://maatram.co.in/study-room.html"}]}]}</script>
-<!-- ═════════════ end SEO block ═════════════ -->
 <style>
-@font-face{font-family:'Inter Fallback';src:local('Arial');size-adjust:107.12%;ascent-override:90.20%;descent-override:22.48%;line-gap-override:0%}
-
   :root{
-    --bg:#050e14;--ink:#eafaff;--dim:#7a9fae;
-    --green:#2fe38f;--blue:#37b6ff;
-    --card:rgba(9,26,36,.62);--stroke:rgba(55,182,255,.18);
-    --danger:#ff5d73;--gold:#ffd166;
-    --font-display:'Sora',sans-serif;--font-body:'Inter','Inter Fallback',system-ui,sans-serif;
+    --ink:#eafff6;--dim:#7da99b;--green:#2fe38f;--blue:#37b6ff;--gold:#ffd166;--danger:#ff5d73;
+    --card:rgba(12,28,24,.76);--stroke:rgba(47,227,143,.18);
+    --font-display:'Sora',sans-serif;--font-body:'Inter',system-ui,sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%}
-  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-  #aurora{position:fixed;inset:0;z-index:0;pointer-events:none}
-  .wrap{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:44px 22px 90px}
-
-  /* ── header ── */
-  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:46px;flex-wrap:wrap;gap:12px}
-  .brand{display:flex;align-items:center;gap:13px}
-  .brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:#04120f;font-size:21px;box-shadow:0 0 26px rgba(55,182,255,.35)}
-  .brand h1{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.4px}
-  .brand span{display:block;font-size:11px;color:var(--dim);letter-spacing:2.4px;text-transform:uppercase;font-weight:500}
-  .conn-badge{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:600;padding:7px 16px;border-radius:100px;border:1px solid var(--stroke);color:var(--dim);transition:all .4s;display:flex;align-items:center;gap:8px}
-  .conn-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);transition:all .4s;flex-shrink:0}
-  .conn-badge.live{color:var(--green);border-color:rgba(47,227,143,.35);background:rgba(47,227,143,.06)}
-  .conn-badge.live .dot{background:var(--green);box-shadow:0 0 9px var(--green);animation:blink 1.8s infinite}
-  .conn-badge.err{color:var(--danger);border-color:rgba(255,93,115,.3)}
-  .conn-badge.err .dot{background:var(--danger)}
-  @keyframes blink{50%{opacity:.3}}
-
-  /* ── lobby ── */
-  #lobby{text-align:center;padding:70px 20px}
-  #lobby h2{font-family:var(--font-display);font-size:clamp(30px,5vw,50px);font-weight:800;letter-spacing:-1px;line-height:1.08;margin-bottom:12px}
-  #lobby h2 em{font-style:normal;background:linear-gradient(90deg,var(--green),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
-  #lobby p{color:var(--dim);font-size:14px;max-width:460px;margin:0 auto 36px;line-height:1.65}
-  .lobby-form{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:380px;margin:0 auto}
-  .lobby-form input{
-    width:100%;padding:14px 20px;border-radius:14px;font-size:15px;font-family:var(--font-body);
-    border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--ink);outline:none;
-    transition:border-color .3s;
+  body{
+    background:#040a08;color:var(--ink);font-family:var(--font-body);
+    min-height:100vh;padding-top:68px;padding-bottom:80px;
   }
-  .lobby-form input:focus{border-color:rgba(55,182,255,.5)}
-  .lobby-form input::placeholder{color:var(--dim)}
-  .room-row{display:flex;gap:10px;width:100%}
-  .room-row input{flex:1}
-  .room-row button.gen{
-    padding:14px 16px;border-radius:14px;border:1px solid var(--stroke);
-    background:rgba(255,255,255,.05);color:var(--dim);cursor:pointer;font-size:18px;
-    transition:all .3s;flex-shrink:0;
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px}
+  .hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .hdr h1{
+    font-family:var(--font-display);font-size:clamp(24px,4vw,36px);font-weight:900;
+    background:linear-gradient(90deg,var(--green),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;
   }
-  .room-row button.gen:hover{color:var(--ink);border-color:rgba(55,182,255,.5)}
-  #joinBtn{
-    font-family:var(--font-display);font-weight:800;font-size:14px;letter-spacing:1.4px;text-transform:uppercase;
-    padding:15px 44px;border-radius:100px;border:none;cursor:pointer;color:#04120f;
-    background:linear-gradient(90deg,var(--green),var(--blue));
-    box-shadow:0 10px 30px -10px rgba(47,227,143,.55);
-    transition:transform .3s,box-shadow .3s;width:100%;
+  .status-pill{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    font-size:12px;font-weight:700;border:1px solid var(--stroke);background:var(--card);
   }
-  #joinBtn:hover{transform:translateY(-2px) scale(1.02)}
-  #joinBtn:active{transform:scale(.97)}
-  #joinBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-
-  /* ── room ── */
-  #room{display:none}
-  .room-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:10px}
-  .room-header h2{font-family:var(--font-display);font-size:20px;font-weight:700}
-  .room-header h2 span{font-size:13px;font-weight:500;color:var(--dim);letter-spacing:1px;margin-left:8px;font-family:var(--font-body)}
-  #leaveBtn{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:9px 22px;border-radius:100px;border:1px solid rgba(255,93,115,.4);color:var(--danger);background:rgba(255,93,115,.06);cursor:pointer;transition:all .3s}
-  #leaveBtn:hover{background:rgba(255,93,115,.14)}
-  .room-actions{display:flex;gap:10px;flex-wrap:wrap}
-  #shareBtn{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:9px 22px;border-radius:100px;border:1px solid var(--green);color:var(--green);background:transparent;cursor:pointer;transition:all .3s}
-  #shareBtn:hover{background:rgba(47,227,143,.1)}
-  #lobbyShare{margin-top:2px;background:transparent;border:1px solid var(--green);color:var(--green);font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:12px 22px;border-radius:100px;cursor:pointer;min-height:44px}
-  #lobbyShare:hover{background:rgba(47,227,143,.1)}
-  /* invite popup: always centred, even under a global margin reset */
-  #inviteDlg{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;width:calc(100% - 32px);max-width:420px;padding:0;border:1px solid rgba(47,227,143,.35);border-radius:22px;background:#0d1417;color:#e6f0ed;box-shadow:0 24px 64px rgba(0,0,0,.6)}
-  #inviteDlg::backdrop{background:rgba(4,7,8,.82);backdrop-filter:blur(6px)}
-  #inviteDlg .in{padding:26px 22px 20px;text-align:center}
-  #inviteDlg h2{margin:0 0 8px;font-family:var(--font-display);font-size:22px;color:#fff}
-  #inviteDlg p{margin:0 0 14px;color:#a9bcb8;font-size:14.5px;line-height:1.55}
-  #inviteDlg .code{display:inline-block;margin:0 0 16px;padding:10px 20px;border-radius:14px;border:1px dashed rgba(47,227,143,.5);font:800 26px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:5px;color:var(--green)}
-  #inviteDlg .acts{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:10px}
-  #inviteDlg .acts button,#inviteDlg .acts a{min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:100px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#e6f0ed;font:700 13px var(--font-display);text-decoration:none;cursor:pointer}
-  #inviteDlg .acts .main{grid-column:1/-1;border:0;background:linear-gradient(90deg,#2fe38f,#37b6ff);color:#04120f}
-  #inviteDlg .acts button:hover,#inviteDlg .acts a:hover{border-color:var(--green)}
-  #inviteDlg .close{width:100%;min-height:44px;border-radius:100px;border:0;background:transparent;color:#8fa3a0;font:600 13px var(--font-display);cursor:pointer}
-  #inviteDlg button:focus-visible,#inviteDlg a:focus-visible{outline:2px solid #38b6ff;outline-offset:3px}
-
-  /* seats */
-  .seats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px}
-  @media(max-width:900px){.seats{grid-template-columns:repeat(3,1fr)}}
-  @media(max-width:560px){.seats{grid-template-columns:repeat(2,1fr)}}
-  .seat{
-    background:var(--card);border:1px solid var(--stroke);border-radius:22px;
-    padding:24px 12px 20px;text-align:center;backdrop-filter:blur(14px);
-    min-height:190px;transition:border-color .4s,box-shadow .4s;
-    position:relative;overflow:hidden;
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .dot.live{background:var(--green)}
+  .dot.err{background:var(--danger)}
+  .panel{
+    border:1px solid var(--stroke);background:var(--card);border-radius:20px;padding:20px;margin-bottom:18px;
   }
-  .seat.occupied{border-color:rgba(47,227,143,.3);box-shadow:0 0 44px -16px rgba(47,227,143,.25)}
-  .seat.occupied.me{border-color:rgba(55,182,255,.4);box-shadow:0 0 44px -16px rgba(55,182,255,.3)}
-  .seat.empty{opacity:.45}
-  .seat .avatar{font-size:38px;margin-bottom:10px;display:block;transition:transform .5s}
-  .seat.occupied .avatar{animation:breathe 4s ease-in-out infinite}
-  @keyframes breathe{50%{transform:scale(1.12)}}
-  .seat .sname{font-family:var(--font-display);font-weight:700;font-size:14px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .seat .stime{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;margin-bottom:12px;min-height:18px}
-  .seat .sstrikes{display:flex;justify-content:center;gap:8px}
-  .strike-dot{width:20px;height:20px;border-radius:6px;border:1px dashed rgba(255,255,255,.15);display:grid;place-items:center;font-size:10px;color:transparent;transition:all .35s}
-  .strike-dot.hit{border-color:rgba(255,93,115,.55);color:var(--danger);background:rgba(255,93,115,.1);animation:slam .4s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 14px -2px rgba(255,93,115,.5)}
-  @keyframes slam{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}
-  .you-tag{position:absolute;top:10px;right:10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--blue);background:rgba(55,182,255,.1);border:1px solid rgba(55,182,255,.25);border-radius:6px;padding:3px 8px}
-  .seat .empty-label{font-size:12px;color:var(--dim);margin-top:10px}
-
-  /* log + chat row */
-  .bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media(max-width:760px){.bottom-row{grid-template-columns:1fr}}
-
-  /* chat */
-  .chat{background:var(--card);border:1px solid var(--stroke);border-radius:18px;backdrop-filter:blur(12px);padding:20px 22px;display:flex;flex-direction:column}
-  .chat h3{font-family:var(--font-display);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
-  #chatList{list-style:none;display:flex;flex-direction:column;gap:7px;height:160px;overflow-y:auto;margin-bottom:12px}
-  #chatList li{font-size:13px;padding:8px 13px;border-radius:12px;max-width:85%;line-height:1.45;animation:slideIn .3s cubic-bezier(.2,.8,.2,1);word-break:break-word}
-  #chatList li.them{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);align-self:flex-start}
-  #chatList li.mine{background:rgba(55,182,255,.12);border:1px solid rgba(55,182,255,.25);align-self:flex-end}
-  #chatList li b{font-family:var(--font-display);font-size:11px;display:block;margin-bottom:2px;color:var(--green)}
-  #chatList li.mine b{color:var(--blue)}
-  .sr-warn{margin:12px 0 0;padding:10px 13px;border-radius:12px;border:1px solid rgba(255,196,77,.32);background:rgba(255,196,77,.07);font-size:12px;line-height:1.45;color:var(--ink);text-align:left}
-  .sr-warn b{color:#ffc44d}
-  .chat-warn{font-size:11.5px;color:var(--dim);margin:0 0 8px;line-height:1.4}
-  .chat-input{display:flex;gap:8px}
-  .chat-input input{flex:1;padding:11px 16px;border-radius:12px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--ink);font-family:var(--font-body);font-size:13px;outline:none;transition:border-color .3s}
-  .chat-input input:focus{border-color:rgba(55,182,255,.5)}
-  .chat-input input::placeholder{color:var(--dim)}
-  .chat-input button{padding:11px 20px;border-radius:12px;border:none;cursor:pointer;font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#04120f;background:linear-gradient(90deg,var(--green),var(--blue));transition:transform .25s}
-  .chat-input button:hover{transform:scale(1.05)}
-  .chat-input button:active{transform:scale(.95)}
-
-  /* log */
-  .log{background:var(--card);border:1px solid var(--stroke);border-radius:18px;backdrop-filter:blur(12px);padding:20px 22px}
-  .log h3{font-family:var(--font-display);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
-  #logList{list-style:none;display:flex;flex-direction:column;gap:7px;max-height:160px;overflow-y:auto}
-  #logList li{font-size:12.5px;padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);color:var(--dim);animation:slideIn .35s cubic-bezier(.2,.8,.2,1)}
-  #logList li.bad{border-color:rgba(255,93,115,.3);color:#ffb3bd;background:rgba(255,93,115,.05)}
-  #logList li.good{border-color:rgba(47,227,143,.22);color:#b8f5d8;background:rgba(47,227,143,.04)}
-  #logList li time{float:right;opacity:.5;font-variant-numeric:tabular-nums}
-  @keyframes slideIn{from{transform:translateY(-6px);opacity:0}}
-
-  /* kicked */
-  #kicked{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(5,10,14,.85);backdrop-filter:blur(8px)}
-  #kicked.show{display:grid}
-  #kicked .box{text-align:center;padding:46px 56px;border-radius:26px;background:var(--card);border:1px solid rgba(255,93,115,.4);animation:slam .5s cubic-bezier(.2,1.6,.4,1);max-width:380px}
-  #kicked .box h2{font-family:var(--font-display);font-size:30px;color:var(--danger);margin-bottom:8px}
-  #kicked .box p{color:var(--dim);font-size:13px;margin-bottom:24px;line-height:1.6}
-  #kicked .box button{font-family:var(--font-display);font-weight:700;padding:12px 30px;border-radius:100px;border:1px solid var(--stroke);background:transparent;color:var(--ink);cursor:pointer;transition:all .3s}
-  #kicked .box button:hover{border-color:var(--green);color:var(--green)}
-
-  footer{margin-top:60px;text-align:center;color:var(--dim);font-size:11px;letter-spacing:1.4px}
-  footer b{color:var(--blue);font-weight:600}
-  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-
-
-
-/* ══ MAATRAM UNIVERSAL NAV ══ */
-#mnav{position:fixed;top:0;left:0;right:0;height:52px;z-index:600;display:flex;align-items:center;gap:5px;
-  padding:0 14px;background:rgba(2,10,8,.82);backdrop-filter:blur(14px);
-  border-bottom:1px solid rgba(47,227,143,.15);font-family:'Sora','Inter','Inter Fallback',system-ui,sans-serif;cursor:auto}
-#mnav *{cursor:pointer}
-#mnav .mn-logo{display:flex;align-items:center;gap:8px;margin-right:10px;text-decoration:none;color:#eafff6}
-
-#mnav .mn-mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#2fe38f,#37b6ff);
-  display:grid;place-items:center;font-weight:800;color:#04120f;font-size:14px}
-#mnav .mn-logo b{font-size:13px;font-weight:700;letter-spacing:.4px}
-#mnav .mn-spacer{flex:1}
-#mnav a.mn-link{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
-  color:#7da99b;text-decoration:none;padding:7px 11px;border-radius:100px;transition:all .25s;white-space:nowrap}
-#mnav a.mn-link:hover{color:#eafff6;background:rgba(55,182,255,.1)}
-#mnav a.mn-link.active{color:#04120f;background:linear-gradient(90deg,#2fe38f,#37b6ff)}
-#mnavAuth{display:flex;align-items:center;gap:8px;margin-left:6px}
-#mnavIn{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#04120f;
-  text-decoration:none;padding:8px 16px;border-radius:100px;background:linear-gradient(90deg,#2fe38f,#37b6ff);white-space:nowrap}
-#mnavChip{display:none;align-items:center;gap:8px;padding:4px 6px;border-radius:100px;
-  border:1px solid rgba(47,227,143,.3);background:rgba(47,227,143,.06);position:relative}
-#mnavChip img{width:28px;height:28px;border-radius:50%;border:1px solid #2fe38f}
-#mnavChip .nm{font-size:12px;font-weight:700;color:#eafff6;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mnavChip .pt{font-size:10px;font-weight:800;color:#ffd166;letter-spacing:.5px;padding:3px 8px;border-radius:100px;
-  border:1px solid rgba(255,209,102,.35);background:rgba(255,209,102,.08);white-space:nowrap}
-#mnavMenu{display:none;position:absolute;top:44px;right:0;min-width:180px;z-index:700;
-  background:rgba(6,18,14,.97);border:1px solid rgba(47,227,143,.25);border-radius:14px;padding:8px;
-  box-shadow:0 18px 50px -12px rgba(0,0,0,.8)}
-#mnavMenu.open{display:block}
-#mnavMenu button,#mnavMenu a{display:block;width:100%;text-align:left;padding:10px 13px;border-radius:9px;
-  background:transparent;border:none;color:#eafff6;font-family:inherit;font-size:12px;font-weight:600;text-decoration:none;transition:background .2s}
-#mnavMenu button:hover,#mnavMenu a:hover{background:rgba(55,182,255,.12)}
-#mnavMenu .out{color:#ff5d73}
-@media(max-width:860px){#mnav,html.minimal #mnav{overflow-x:auto;scrollbar-width:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(2,10,8,.96)!important}#mnavMenu{position:fixed;top:52px;right:8px}#mnav::-webkit-scrollbar{display:none}
-  #mnav .mn-logo b{display:none}#mnavChip .nm{display:none}}
-body{padding-top:52px!important}
-
-  /* ══ performance-mode toggle button (all pages) ══ */
-  #perfBtn{position:fixed;bottom:18px;left:18px;z-index:900;display:flex;align-items:center;gap:8px;
-    padding:8px 14px;border-radius:100px;border:1px solid rgba(255,255,255,.18);cursor:pointer;
-    background:rgba(6,18,15,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#cfe9dd;
-    font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
-    transition:border-color .25s,color .25s}
-  #perfBtn:hover{border-color:rgba(47,227,143,.55);color:#eafff6}
-  #perfBtn .pf-ic{font-size:13px;line-height:1}
-  #perfBtn .pf-sw{width:28px;height:15px;border-radius:100px;border:1px solid rgba(255,255,255,.3);position:relative;transition:all .25s;flex-shrink:0}
-  #perfBtn .pf-sw::after{content:"";position:absolute;top:1.5px;left:2px;width:10px;height:10px;border-radius:50%;background:#cfe9dd;transition:all .25s}
-  html:not(.perf) #perfBtn .pf-sw{background:linear-gradient(90deg,#2fe38f,#37b6ff);border-color:transparent}
-  html:not(.perf) #perfBtn .pf-sw::after{left:14px;background:#04120f}
-  html:not(.perf) #perfBtn{border-color:rgba(47,227,143,.4)}
-  @media(pointer:coarse){#perfBtn{bottom:12px;left:12px}}
-
+  .join-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+  label{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  input,select{
+    width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--stroke);
+    background:rgba(4,12,10,.85);color:var(--ink);font-family:inherit;font-size:14px;
+  }
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px}
+  button{
+    padding:10px 18px;border-radius:999px;border:none;cursor:pointer;font-weight:800;font-size:12px;
+    letter-spacing:.7px;text-transform:uppercase;background:linear-gradient(90deg,var(--green),var(--blue));color:#04120f;
+  }
+  button.secondary{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--stroke)}
+  button.warn{background:rgba(255,93,115,.16);color:#ff9aa8;border:1px solid rgba(255,93,115,.35)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .room-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+  @media(max-width:780px){.room-grid{grid-template-columns:1fr}}
+  .timer-box{text-align:center;padding:18px;border-radius:16px;background:rgba(0,0,0,.32);border:1px solid var(--stroke);margin-bottom:16px}
+  .timer-mode{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--blue);font-weight:800}
+  .timer-clock{font-family:var(--font-display);font-size:48px;font-weight:900;margin:6px 0}
+  .roster{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .member{
+    display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;
+    background:rgba(255,255,255,.04);border:1px solid var(--stroke);font-size:13px;
+  }
+  .chat-log{
+    height:260px;overflow-y:auto;padding:12px;border-radius:14px;background:rgba(0,0,0,.35);
+    border:1px solid var(--stroke);margin-bottom:12px;display:flex;flex-direction:column;gap:8px;
+  }
+  .msg{font-size:13px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
+  .msg.sys{color:var(--gold);background:rgba(255,209,102,.08)}
+  .msg b{color:var(--green)}
+  .chat-form{display:flex;gap:8px}
+  .chat-form input{flex:1}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all';this.onload=null">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.5/mqtt.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script>
-/* stub so feature code can always call it; hosted engine overrides */
-window.maatramAward=window.maatramAward||function(pts,reason){
-  try{localStorage.setItem('maatram_pend_early',String((+localStorage.getItem('maatram_pend_early')||0)+Math.round(pts)));}catch(_){}
-  try{const c=+localStorage.getItem('maatram_points')||0;
-      localStorage.setItem('maatram_points',Math.max(0,c+Math.round(pts)));}catch(_){}
-  try{ new BroadcastChannel('maatram').postMessage({type:'points',pts}); }catch(_){}
-  try{ if(parent!==window && location.origin && location.origin!=='null') parent.postMessage({maatramRelay:{type:'points',pts}},location.origin); }catch(_){}
-};
-</script>
-<script>/* Skin class + the few tokens that must exist at first paint, so
-   theme.js itself no longer has to block rendering. */
-(function(){var m=null;try{m=localStorage.getItem('maatram_theme');}catch(_){}if(m!=='minimal')return;document.documentElement.classList.add('minimal');var s=document.createElement("style");s.textContent="html.minimal{--bg:#0B0C0B;--ink:#ECEFEE;--dim:#8A928E;--green:#9CC0B2!important;--blue:#9CC0B2!important;--gold:#C9CFC9!important;--pink:#9CC0B2!important;--silver:#B8BEBA;--bronze:#A8AFA9;--card:rgba(255,255,255,.055);--stroke:rgba(255,255,255,.13);--danger:#D98A94;--radius:24px;--font-display:\"Plus Jakarta Sans\",\"Sora\",sans-serif;--font-body:\"Plus Jakarta Sans\",\"Inter\",system-ui,sans-serif;--surface:rgba(255,255,255,.045);--surface-2:rgba(255,255,255,.08);--line:rgba(255,255,255,.11);--line-hi:rgba(255,255,255,.22);--text:#ECEFEE;--muted:#8A928E;--faint:#5C635F;--accent:#9CC0B2!important;--sans:\"Plus Jakarta Sans\",\"Inter\",system-ui,sans-serif;}html.minimal body{background:#0B0C0B!important;color:#ECEFEE}html.minimal *{text-shadow:none!important}";document.head.appendChild(s);})();</script>
-<script defer src="theme.js?v=6"></script><script defer src="/focuz-bot.js"></script><script defer src="/survey.js"></script>
-<script src="gate.js"></script>
-<script src="onboarding.js"></script>
-<style>.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
-<style id="a11yCSS">
-.skip-link{position:absolute;left:-9999px;top:0;z-index:100000;padding:12px 18px;border-radius:0 0 12px 0;
-  background:#34D399;color:#04120F;font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none}
-.skip-link:focus{left:0}
-:focus-visible{outline:2px solid #34D399;outline-offset:2px}
-#mfoot{content-visibility:auto;contain-intrinsic-size:auto 620px}
-</style>
-<script defer src="/speed-insights.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to main content</a>
-<nav id="mnav" aria-label="Main navigation">
-  <a class="mn-logo" href="/"><span class="mn-mark">M</span><b>MAATRAM</b></a>
-  <span class="mn-spacer"></span><a class="mn-link" href="/">Home</a><a class="mn-link" href="timers.html">Timers</a><a class="mn-link" href="app-gate.html">App Gate</a><a class="mn-link active" href="study-room.html">Study Room</a><a class="mn-link" href="wellness/wellness.html">Wellness</a><a class="mn-link" href="sports.html">Sports</a><a class="mn-link" href="stats.html">Stats</a><a class="mn-link" href="leaderboard.html">Leaderboard</a><a class="mn-link" href="hall-of-fame.html">Hall of Fame</a><a class="mn-link" href="socials.html">Socials</a><a class="mn-link" href="ratings.html">Ratings</a><a class="mn-link" href="download.html">Download</a><a class="mn-link" href="login.html">Profile</a>
-  <div id="mnavAuth">
-    <a id="mnavIn" href="login.html">Save my points</a>
-    <div id="mnavChip">
-      <img id="mnavPic" referrerpolicy="no-referrer" alt="Maatram user profile photo" loading="lazy" decoding="async" width="28" height="28">
-      <span class="nm" id="mnavNm"></span>
-      <span class="pt" id="mnavPts">0 PTS</span>
-      <div id="mnavMenu">
-        <a href="leaderboard.html">🏆 My rank</a>
-        <button class="out" id="mnavOut">Sign out</button>
-      </div>
-    </div>
-  </div>
-</nav>
-
-<canvas id="aurora"></canvas>
-
-<div class="wrap" id="main" role="main" tabindex="-1">
-  <header>
-    <div class="brand">
-      <div class="brand-mark">M</div>
-      <div><h1>Maatram<span class="sr-only"> virtual study room: study with me online with friends</span></h1><span>Study Room</span></div>
-    </div>
-    <div class="conn-badge" id="connBadge"><span class="dot"></span><span id="connTxt">Finding your room…</span></div>
-  </header>
-
-  <!-- LOBBY -->
-  <div id="lobby">
-    <h2>Study together.<br><em>Distraction-free.</em></h2>
-    <p>Grab your friends. Share the code. Go. If any of you open a social app on the App Gate, everyone sees the strike in real time.</p>
-    <div class="lobby-form">
-      <input id="nameInput" maxlength="20" placeholder="Your name (e.g. Arjun)" autocomplete="off">
-      <div class="room-row">
-        <input id="codeInput" maxlength="12" placeholder="Room code" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px">
-        <button class="gen" id="genBtn" title="Generate random code">🎲</button>
-      </div>
-      <button id="joinBtn" disabled>Enter the room</button>
-      <button id="lobbyShare" type="button">Share this code</button>
-      <div class="sr-warn" role="note"><b>Student safety (under 18):</b> Anyone with your room code can join and read chat. Only join rooms with classmates or friends you know in real life, never post codes publicly, and never share your real full name, school, phone number, or social handles.</div>
+<div class="wrap">
+  <div class="hdr">
+    <h1>Study Room</h1>
+    <div class="status-pill" id="statusPill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Disconnected</span>
     </div>
   </div>
 
-  <!-- ROOM -->
-  <div id="room">
-    <div class="room-header">
-      <h2>Room <span id="roomCodeDisplay"></span></h2>
-      <div class="room-actions">
-        <button id="shareBtn" type="button">Invite friends</button>
-        <button id="leaveBtn">Leave room</button>
+  <section class="panel" id="joinPanel">
+    <div class="join-grid">
+      <div>
+        <label for="roomCodeInput">Room Code</label>
+        <input id="roomCodeInput" type="text" placeholder="e.g. physics-sprint-97" autocomplete="off">
+      </div>
+      <div>
+        <label for="roomPassInput">Room Password (Optional)</label>
+        <input id="roomPassInput" type="password" placeholder="Shared with your study group" autocomplete="off">
+      </div>
+      <div>
+        <label for="nickInput">Display Name</label>
+        <input id="nickInput" type="text" placeholder="Student" maxlength="32">
+      </div>
+      <div>
+        <label for="avatarSelect">Avatar</label>
+        <select id="avatarSelect">
+          <option value="📘">📘 Notebook</option>
+          <option value="⚡">⚡ Focus</option>
+          <option value="🦉">🦉 Night Owl</option>
+          <option value="🎯">🎯 Target</option>
+        </select>
       </div>
     </div>
-    <div class="seats" id="seats">
-      <div class="seat empty" id="seat0"><span class="avatar">🪑</span><div class="sname" style="color:var(--dim)">Seat 1</div><div class="empty-label">Empty seat. Invite a friend.</div></div>
-      <div class="seat empty" id="seat1"><span class="avatar">🪑</span><div class="sname" style="color:var(--dim)">Seat 2</div><div class="empty-label">Empty seat. Invite a friend.</div></div>
-      <div class="seat empty" id="seat2"><span class="avatar">🪑</span><div class="sname" style="color:var(--dim)">Seat 3</div><div class="empty-label">Empty seat. Invite a friend.</div></div>
-      <div class="seat empty" id="seat3"><span class="avatar">🪑</span><div class="sname" style="color:var(--dim)">Seat 4</div><div class="empty-label">Empty seat. Invite a friend.</div></div>
-      <div class="seat empty" id="seat4"><span class="avatar">🪑</span><div class="sname" style="color:var(--dim)">Seat 5</div><div class="empty-label">Empty seat. Invite a friend.</div></div>
+    <div class="btn-row">
+      <button id="joinBtn" type="button">Join Room</button>
+      <button id="leaveBtn" type="button" class="secondary" disabled>Leave Room</button>
     </div>
-    <div class="bottom-row">
-      <div class="log">
-        <h3>Room activity</h3>
-        <ul id="logList"></ul>
-      </div>
-      <div class="chat">
-        <h3>Room chat</h3>
-        <p class="chat-warn">End-to-end encrypted with your room code. Do not share personal info (school, phone, social handles) — anyone with the code can read this chat.</p>
-        <ul id="chatList"></ul>
-        <div class="chat-input">
-          <input id="chatInput" maxlength="200" placeholder="Say something… (e.g. 'eyes on the book!')" autocomplete="off">
-          <button id="chatSend">Send</button>
+  </section>
+
+  <section class="panel" id="roomWorkspace" hidden>
+    <div class="room-grid">
+      <div>
+        <div class="timer-box">
+          <div class="timer-mode" id="timerModeLabel">Focus · Paused</div>
+          <div class="timer-clock" id="timerClock">25:00</div>
+          <div class="btn-row" style="justify-content:center">
+            <button id="toggleTimerBtn" type="button">Start Timer</button>
+            <button id="switchModeBtn" type="button" class="secondary">Switch Mode</button>
+            <button id="strikeBtn" type="button" class="warn">Send Strike Alert</button>
+          </div>
         </div>
+        <label>Active Participants (<span id="rosterCount">0</span>)</label>
+        <div class="roster" id="rosterList"></div>
+      </div>
+
+      <div>
+        <label>Peer-to-Peer Room Chat</label>
+        <div class="chat-log" id="chatLog"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Message your study group (no personal info)" maxlength="400" required>
+          <button type="submit">Send</button>
+        </form>
       </div>
     </div>
-  </div>
-
-  <footer>MAATRAM · <b>Action ⟹ Value</b> · Built by Team Maatram, SSVM School of Excellence</footer>
+  </section>
 </div>
 
-<dialog id="inviteDlg" aria-labelledby="invH"><div class="in">
-  <h2 id="invH">Share this room</h2>
-  <p id="invP">Send the code or the link. Up to 4 friends can join you.</p>
-  <div class="code" id="invCode"></div>
-  <div class="acts">
-    <button type="button" class="main" id="invShare" hidden>Share…</button>
-    <button type="button" id="invCopyLink">Copy link</button>
-    <button type="button" id="invCopyCode">Copy code</button>
-    <a id="invWa" target="_blank" rel="noopener">WhatsApp</a>
-    <a id="invMail">Email</a>
-  </div>
-  <button type="button" class="close" id="invClose">Close</button>
-</div></dialog>
-<div id="kicked" role="dialog" aria-modal="true" aria-labelledby="kickedTitle">
-  <div class="box">
-    <h2 id="kickedTitle">Strike three. Seat closed.</h2>
-    <p>Three social opens during your session. The room has ended your seat. Take a breath and come back focused.</p>
-    <button id="kickedOk">Back to lobby</button>
-  </div>
-</div>
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { joinRoom } from 'https://esm.run/trystero/firebase';
 
-<script>
-/* ═══════════════════════════════════════════════
-   HELPERS
-═══════════════════════════════════════════════ */
-const $=id=>document.getElementById(id);
-const avatars=['🧑‍💻','👩‍💻','🧑‍🎓','👨‍🎓','🧑‍🔬','👩‍🔬'];
-function randAvatar(){return avatars[Math.floor(Math.random()*avatars.length)]}
-function nowStr(){const d=new Date();return d.toTimeString().slice(0,5)}
-function fmtSec(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-/* SECURITY: room contents ride a public broker, so the code is the only thing
-   standing between a room and a stranger. Use the CSPRNG and a bigger space. */
-function randCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(8);
-  crypto.getRandomValues(b);let o='';for(const n of b)o+=A[n%A.length];return o}
+const firebaseApp = getApps().length ? getApp() : initializeApp(window.MAATRAM_FB || {});
+const auth = getAuth(firebaseApp);
 
-/* ═══════════════════════════════════════════════
-   STATE
-═══════════════════════════════════════════════ */
-let myId=null, myName='', myAvatar='', roomCode='', inRoom=false;
-let peers=Object.create(null);   // id -> {name,avatar,strikes,joinedAt}; no prototype, so ids like "constructor" can't collide
-let myStrikes=0, myStart=0, clockTick=null;
-let ripples=[];      // declared up here: joinRoom() (incl. auto-resume) spawns ripples before the canvas code runs
-function myElapsed(){return myStart?Math.floor((Date.now()-myStart)/1000):0}
+let currentUser = null;
+let activeRoom = null;
+let profileState = null;
+let timerState = null;
+let sendChat = null;
+let sendStrike = null;
+let tickerInterval = null;
 
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const roomCodeInput = document.getElementById('roomCodeInput');
+const roomPassInput = document.getElementById('roomPassInput');
+const nickInput = document.getElementById('nickInput');
+const avatarSelect = document.getElementById('avatarSelect');
+const joinBtn = document.getElementById('joinBtn');
+const leaveBtn = document.getElementById('leaveBtn');
+const roomWorkspace = document.getElementById('roomWorkspace');
+const rosterList = document.getElementById('rosterList');
+const rosterCount = document.getElementById('rosterCount');
+const chatLog = document.getElementById('chatLog');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const timerModeLabel = document.getElementById('timerModeLabel');
+const timerClock = document.getElementById('timerClock');
+const toggleTimerBtn = document.getElementById('toggleTimerBtn');
+const switchModeBtn = document.getElementById('switchModeBtn');
+const strikeBtn = document.getElementById('strikeBtn');
 
-/* ═══════════════════════════════════════════════
-   SYNC — public MQTT broker over WebSocket
-═══════════════════════════════════════════════ */
-let client=null;
-/* one broker for every page (app-gate.html relays to the same one) so a room never
-   splits across brokers; on a drop we retry it with exponential backoff */
-const BROKER='wss://broker.emqx.io:8084/mqtt';
-let retryDelay=2000;
-/* SECURITY: the code lands in an MQTT topic. MQTT treats '#' and '+' as
-   wildcards, so an unfiltered code of "#" would subscribe the joiner to every
-   room on the broker. Only A-Z and 0-9 ever reach the topic. */
-const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
-/* SECURITY: End-to-end encrypt all room traffic in the browser (AES-256-GCM)
-   and publish to a SHA-256 hashed topic so wildcard subscribers on the public
-   MQTT broker cannot harvest room codes or read chat/strikes. */
-let roomKey=null, roomTopic='';
-const b64e=buf=>{ let s=''; const a=new Uint8Array(buf); for(let i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); };
-const b64d=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
-
-async function initRoomCrypto(code){
-  const cleanC=cleanCode(code);
-  const enc=new TextEncoder();
-  const digest=await crypto.subtle.digest('SHA-256',enc.encode('maatram-topic-v1:'+cleanC));
-  const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-  roomTopic='maatram/r/'+hex.slice(0,24);
-  const base=await crypto.subtle.importKey('raw',enc.encode(cleanC),'PBKDF2',false,['deriveKey']);
-  roomKey=await crypto.subtle.deriveKey(
-    {name:'PBKDF2',salt:enc.encode('maatram-e2ee-v1:'+cleanC),iterations:100000,hash:'SHA-256'},
-    base,
-    {name:'AES-GCM',length:256},
-    false,
-    ['encrypt','decrypt']
-  );
+function setStatus(mode, text) {
+  statusDot.className = 'dot' + (mode ? ' ' + mode : '');
+  statusText.textContent = text;
 }
 
-async function handleEncryptedPayload(raw){
-  if(!roomKey) return;
-  try{
-    const env=JSON.parse(raw.toString());
-    if(!env || env.v!==1 || typeof env.iv!=='string' || typeof env.ct!=='string') return;
-    if(env.iv.length>32 || env.ct.length>4096) return;
-    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(env.iv)},roomKey,b64d(env.ct));
-    onMsg(JSON.parse(new TextDecoder().decode(pt)));
-  }catch(_){ /* wrong key or tampered packet — drop silently */ }
+function appendSystemMessage(text) {
+  const el = document.createElement('div');
+  el.className = 'msg sys';
+  el.textContent = text;
+  chatLog.appendChild(el);
+  chatLog.scrollTop = chatLog.scrollHeight;
 }
 
-async function connect(code){
-  roomCode=code;
-  if(client){ const c=client; client=null; try{c.end(true)}catch(_){}}
-  setBadge('','Finding your room…');
-  if(!window.mqtt){ setBadge('err','Offline'); return; }   /* MQTT library blocked / offline */
-  if(!(window.crypto && crypto.subtle)){ setBadge('err','HTTPS required'); return; }
-  try{ await initRoomCrypto(code); }catch(_){ setBadge('err','Crypto error'); return; }
-  if(!inRoom || roomCode!==code) return;
-  const me=client=mqtt.connect(BROKER,{clientId:'maatram_'+myId,keepalive:30,reconnectPeriod:0,connectTimeout:8000});
-  client.on('connect',()=>{
-    retryDelay=2000; setBadge('live','Connected · E2EE');
-    client.subscribe(roomTopic,()=>{
-      if(inRoom) sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed(),reintro:true});
-    });
-  });
-  client.on('message',(t,payload)=>{ handleEncryptedPayload(payload); });
-  const fail=()=>{
-    if(!inRoom || me!==client) return;   /* left, or an older client being replaced */
-    setBadge('err','Reconnecting…');
-    setTimeout(()=>{ if(inRoom && me===client) connect(roomCode); },retryDelay);
-    retryDelay=Math.min(retryDelay*2,60000);
-  };
-  client.on('close',fail); client.on('error',()=>{});
+function appendChatMessage(senderName, senderAvatar, text) {
+  const el = document.createElement('div');
+  el.className = 'msg';
+  const badge = document.createElement('b');
+  badge.textContent = `${senderAvatar || '📘'} ${senderName || 'Student'}: `;
+  const body = document.createElement('span');
+  body.textContent = text;
+  el.appendChild(badge);
+  el.appendChild(body);
+  chatLog.appendChild(el);
+  chatLog.scrollTop = chatLog.scrollHeight;
 }
 
-async function sendMsg(obj){
-  if(!client || !client.connected || !roomKey || !roomTopic) return;
-  const targetClient=client, targetTopic=roomTopic, key=roomKey;
-  try{
-    const payload=Object.assign({},obj,{_id:myId});
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const pt=new TextEncoder().encode(JSON.stringify(payload));
-    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,pt);
-    if(targetClient.connected) targetClient.publish(targetTopic,JSON.stringify({v:1,iv:b64e(iv),ct:b64e(ct)}));
-  }catch(_){}
-}
-
-/* SECURITY: every field below arrives from wss://broker.emqx.io, which is an
-   open broker with no auth. Anyone who knows a room code can publish anything.
-   1) Strip control chars and Unicode bidi overrides (text-spoofing protection).
-   2) Allowlist message types and avatars; clamp numbers/lengths.
-   3) Cap remote peers and rate-limit chat/messages per peer against broker floods.
-   4) Render exclusively via textContent / DOM nodes (no HTML string interpolation). */
-const ALLOWED_TYPES=new Set(['hello','bye','strike','chat','ping']);
-const ALLOWED_AVATARS=new Set(avatars);
-const MAX_REMOTE_PEERS=12;
-const peerRate=Object.create(null);
-function allowPeerMsg(id,kind){
-  const now=Date.now();
-  const r=peerRate[id]||(peerRate[id]={win:now,n:0,chatWin:now,chatN:0});
-  if(now-r.win>5000){ r.win=now; r.n=0; }
-  if(++r.n>25) return false;                       /* max 25 msgs / 5s per peer */
-  if(kind==='chat'){
-    if(now-r.chatWin>5000){ r.chatWin=now; r.chatN=0; }
-    if(++r.chatN>5) return false;                  /* max 5 chat lines / 5s per peer */
-  }
-  return true;
-}
-function clean(v,max){
-  return String(v==null?'':v)
-    .replace(/[\u0000-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'')
-    .slice(0,max);
-}
-function safeAvatar(v){ const s=clean(v,8); return ALLOWED_AVATARS.has(s)?s:'\u{1F9D1}\u200D\u{1F4BB}'; }
-
-function onMsg(d){
-  if(!d || typeof d!=='object' || !d._id || !ALLOWED_TYPES.has(d.type)) return;
-  const them=clean(d._id,40);
-  if(!/^[a-z0-9]{1,40}$/i.test(them)) return;       /* ids are base-36, nothing else */
-  if(them===myId) return;                          /* own echo — ignore */
-  if(!allowPeerMsg(them,d.type)) return;           /* drop flood traffic */
-
-  const name   = ('name'   in d) ? (clean(d.name,24).trim() || 'Student') : 'Student';
-  const avatar = safeAvatar(d.avatar);
-  const app    = ('app'    in d) ? (clean(d.app,24).trim() || 'a social app') : 'a social app';
-  const text   = ('text'   in d) ? clean(d.text,200).trim() : '';
-  const strikes= Math.max(0,Math.min(3,Math.floor(Number(d.strikes)||0)));
-  const elapsed= Math.max(0,Math.min(86400,Math.floor(Number(d.elapsed)||0)));
-
-  if(d.type==='hello'){
-    const isNew=!peers[them];
-    if(isNew && Object.keys(peers).length>=MAX_REMOTE_PEERS) return;
-    peers[them]={name,avatar,strikes,lastSeen:Date.now(),startAt:Date.now()-elapsed*1000,distracted:strikes>0};
-    renderSeats();
-    if(isNew){
-      addLog(`${name} joined the room.`,'good');
-      spawnRipple(Math.random()*innerWidth,Math.random()*innerHeight,'good');
-      sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed()});
-    } else if(d.reintro){
-      sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed()});
-    }
-  } else if(d.type==='bye'){
-    if(!peers[them]) return;
-    const leftName=peers[them].name||'Someone';
-    delete peers[them]; delete peerRate[them]; renderSeats();
-    addLog(`${leftName} left the room.`);
-    spawnRipple(Math.random()*innerWidth,Math.random()*innerHeight);
-  } else if(d.type==='strike'){
-    if(!peers[them] && d.name && Object.keys(peers).length<MAX_REMOTE_PEERS){
-      peers[them]={name,avatar,strikes:0,lastSeen:Date.now(),startAt:Date.now()-elapsed*1000,distracted:false};
-    }
-    if(peers[them]){
-      const ts=Number(d.ts)||0;
-      if(ts>0){ if(ts<=(peers[them]._lastStrikeTs||0)) return; peers[them]._lastStrikeTs=ts; }
-      peers[them].strikes=Math.min(3,(peers[them].strikes||0)+1);
-      peers[them].lastSeen=Date.now();
-      renderSeats();
-      if(!peers[them].distracted){ peers[them].distracted=true; addLog(`👀 ${peers[them].name} got distracted for the first time!`,'bad'); }
-      addLog(`⚡ Strike ${peers[them].strikes}/3 — ${peers[them].name} opened ${app} on App Gate.`,'bad');
-      spawnRipple(Math.random()*innerWidth,Math.random()*innerHeight,'bad');
-    }
-  } else if(d.type==='chat'){
-    if(peers[them] && text){ peers[them].lastSeen=Date.now(); addChat(peers[them].name, text, false); }
-  } else if(d.type==='ping'){
-    if(peers[them]){ peers[them].lastSeen=Date.now(); if(typeof d.elapsed==='number') peers[them].startAt=Date.now()-elapsed*1000; }
-    else if(Object.keys(peers).length<MAX_REMOTE_PEERS){ sendMsg({type:'hello',name:myName,avatar:myAvatar,strikes:myStrikes,elapsed:myElapsed()}); }
+function renderRoster(allProfiles) {
+  const entries = Object.entries(allProfiles || {});
+  rosterCount.textContent = String(entries.length);
+  rosterList.innerHTML = '';
+  for (const [peerOrUserId, data] of entries) {
+    if (!data) continue;
+    const item = document.createElement('div');
+    item.className = 'member';
+    item.textContent = `${data.avatar || '📘'} ${data.name || peerOrUserId.slice(0, 6)}`;
+    rosterList.appendChild(item);
   }
 }
 
-/* prune peers that stopped pinging (closed tab without 'bye'). 150 s, not seconds:
-   hidden tabs are throttled to ~1 ping/min; an explicit 'bye' still removes leavers at once */
-setInterval(()=>{
-  if(!inRoom) return;
-  let changed=false;
-  for(const [id,p] of Object.entries(peers)){
-    if(Date.now()-(p.lastSeen||0)>150000){ addLog(`${p.name} timed out.`); delete peers[id]; changed=true; }
+function getDefaultDurationMs(mode) {
+  return mode === 'break' ? 5 * 60 * 1000 : 25 * 60 * 1000;
+}
+
+function renderTimer() {
+  const current = timerState ? timerState.get() : { running: false, endTime: null, mode: 'focus' };
+  const mode = (current && current.mode) || 'focus';
+  const running = Boolean(current && current.running && current.endTime);
+  let remainingMs = getDefaultDurationMs(mode);
+
+  if (running) {
+    remainingMs = Math.max(0, current.endTime - Date.now());
+    if (remainingMs === 0 && timerState) {
+      timerState.set(prev => ({ ...(prev || {}), running: false, endTime: null }));
+    }
   }
-  if(changed) renderSeats();
-},4000);
 
-/* ═══════════════════════════════════════════════
-   LOBBY UI
-═══════════════════════════════════════════════ */
-$('genBtn').onclick=()=>{ $('codeInput').value=randCode(); checkReady(); };
-$('nameInput').oninput=checkReady;
-$('codeInput').oninput=()=>{ $('codeInput').value=cleanCode($('codeInput').value); checkReady(); };
-function checkReady(){
-  $('joinBtn').disabled=!($('nameInput').value.trim() && $('codeInput').value.trim().length>=4);
+  const totalSec = Math.ceil(remainingMs / 1000);
+  const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+  timerClock.textContent = `${mins}:${secs}`;
+  timerModeLabel.textContent = `${mode === 'break' ? 'Short Break' : 'Focus'} · ${running ? 'Running' : 'Paused'}`;
+  toggleTimerBtn.textContent = running ? 'Pause Timer' : 'Start Timer';
 }
 
-// pre-fill a code: an invite link (?room=CODE) wins; kept in sessionStorage so it survives the sign-in hop
-const invite=(()=>{ let c=cleanCode(new URLSearchParams(location.search).get('room'));
-  try{ if(c) sessionStorage.setItem('maatram_room_invite',c); else c=sessionStorage.getItem('maatram_room_invite')||''; }catch(_){}
-  return c.length>=4?c:''; })();
-if(invite) history.replaceState(null,'',location.pathname);
-$('codeInput').value=invite||randCode();
-checkReady();
-if(invite) $('nameInput').focus();
-
-$('joinBtn').onclick=()=>{
-  myName=$('nameInput').value.trim()||'Anon';
-  myAvatar=randAvatar();
-  myId=getUID();
-  const code=cleanCode($('codeInput').value);
-  try{ sessionStorage.removeItem('maatram_room_invite'); }catch(_){}
-  joinRoom(code);
-};
-
-/* ═══════════════════════════════════════════════
-   ROOM JOIN / LEAVE
-═══════════════════════════════════════════════ */
-let focusBonusTimer=null, lastPing=0;
-function joinRoom(code, resume=false){
-  inRoom=true;
-  if(!resume){ myStrikes=0; myStart=Date.now(); }
-  peers=Object.create(null);
-  sessSet({code,name:myName,avatar:myAvatar,start:myStart,strikes:myStrikes,bonusGiven:resume?(sessGet()?.bonusGiven||false):false,last:Date.now()});
-  store.set('maatram_room_alive',String(Date.now()));
-  clearTimeout(focusBonusTimer);
-  const bonusIn=Math.max(0, myStart+10*60*1000-Date.now());
-  focusBonusTimer=setTimeout(()=>{ if(inRoom && !(sessGet()?.bonusGiven)){ window.maatramAward(10,'10 min in the room'); sessPatch({bonusGiven:true}); } },bonusIn);
-  $('lobby').style.display='none';
-  $('room').style.display='block';
-  $('roomCodeDisplay').textContent=code;
-  addLog(resume?`Welcome back, ${myName} — session continued.`:`You joined as ${myName}.`,'good');
-  renderSeats();
-  connect(code);
-  clearTimeout(aloneT);
-  aloneT=setTimeout(()=>{ if(inRoom && !Object.keys(peers).length) openInvite(code,true); },8000);   /* nobody showed up: nudge the user to invite */
-  clockTick=setInterval(()=>{ renderTimes();
-    store.set('maatram_room_alive',String(Date.now()));
-    sessPatch({last:Date.now(),strikes:myStrikes});
-    if(Date.now()-lastPing>=3000){ lastPing=Date.now(); sendMsg({type:'ping',elapsed:myElapsed()}); } },1000);   /* elapsed-based: a throttled tab still pings on every tick it gets */
-  spawnRipple(innerWidth/2,innerHeight/2,'good');
-}
-
-function leaveRoom(kicked=false){
-  if(!inRoom) return;
-  inRoom=false;
-  sessDel(); store.del('maatram_room_alive');
-  clearTimeout(focusBonusTimer); clearTimeout(aloneT); closeInvite();
-  if(kicked) window.maatramAward(-30,'Struck out');
-  const byeClient=client;
-  sendMsg({type:'bye',name:myName}).finally(()=>{
-    if(byeClient){try{byeClient.end(true)}catch(_){}}
-  });
-  client=null; roomKey=null; roomTopic='';
-  clearInterval(clockTick); clockTick=null;
-  peers=Object.create(null);
-  setBadge('','Idle');
-  $('room').style.display='none';
-  $('lobby').style.display='block';
-  if(!kicked) addLog(`You left. Session: ${fmtSec(Math.floor((Date.now()-myStart)/1000))}`);
-}
-
-$('leaveBtn').onclick=()=>leaveRoom();
-/* invite popup: share sheet where the browser has one, plus copy / WhatsApp / email everywhere */
-const inviteUrl=c=>location.origin+location.pathname+'?room='+encodeURIComponent(c);
-const inviteMsg=c=>'Study with me on Maatram. Room code: '+c+'. Join here: '+inviteUrl(c);
-let inviteAlone=false, aloneT=null;
-function flash(btn,txt){ const o=btn.dataset.o||btn.textContent; btn.dataset.o=o; btn.textContent=txt; setTimeout(()=>{ btn.textContent=o; },1800); }
-async function copyText(t,btn){
-  try{ await navigator.clipboard.writeText(t); flash(btn,'Copied ✓'); }
-  catch(_){ prompt('Copy this:',t); }
-}
-function openInvite(code,alone){
-  inviteAlone=!!alone;
-  const dlg=$('inviteDlg');
-  $('invH').textContent=alone?'You’re the only one here':'Share this room';
-  $('invP').textContent=alone?'Share the room so others can join you. Studying together keeps everyone focused.':'Send the code or the link. Up to 4 friends can join you.';
-  $('invCode').textContent=code;
-  $('invShare').hidden=!navigator.share;
-  $('invShare').onclick=()=>navigator.share({title:'Maatram study room',text:inviteMsg(code),url:inviteUrl(code)}).catch(()=>{});
-  $('invCopyLink').onclick=e=>copyText(inviteUrl(code),e.currentTarget);
-  $('invCopyCode').onclick=e=>copyText(code,e.currentTarget);
-  $('invWa').href='https://wa.me/?text='+encodeURIComponent(inviteMsg(code));
-  $('invMail').href='mailto:?subject='+encodeURIComponent('Study with me on Maatram')+'&body='+encodeURIComponent(inviteMsg(code));
-  if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); }
-  (navigator.share?$('invShare'):$('invCopyLink')).focus();
-}
-function closeInvite(){ const d=$('inviteDlg'); if(d.open){ d.close?d.close():d.removeAttribute('open'); } inviteAlone=false; }
-$('invClose').onclick=closeInvite;
-$('inviteDlg').addEventListener('click',e=>{ if(e.target===$('inviteDlg')) closeInvite(); });
-$('shareBtn').onclick=()=>openInvite(roomCode,false);
-$('lobbyShare').onclick=()=>{ const c=cleanCode($('codeInput').value); if(c.length<4){ $('codeInput').focus(); return; } openInvite(c,false); };
-$('kickedOk').onclick=()=>{ $('kicked').classList.remove('show'); leaveRoom(true); };
-
-/* ═══════════════════════════════════════════════
-   SEATS RENDER
-═══════════════════════════════════════════════ */
-const SEAT_IDS=['seat0','seat1','seat2','seat3','seat4'];
-function renderSeats(){
-  if(inviteAlone && Object.keys(peers).length) closeInvite();   /* someone joined: the nudge is no longer true */
-  const all=[{id:myId,name:myName,avatar:myAvatar,strikes:myStrikes,me:true,joinedAt:myStart},
-             ...Object.entries(peers).map(([id,p])=>({id,...p,me:false}))].slice(0,5);
-  SEAT_IDS.forEach((sid,i)=>{
-    const seat=$(sid); const p=all[i];
-    seat.textContent='';
-    if(!p){
-      seat.className='seat empty';
-      const av=document.createElement('span'); av.className='avatar'; av.textContent='🪑';
-      const nm=document.createElement('div'); nm.className='sname'; nm.style.color='var(--dim)'; nm.textContent='Seat '+(i+1);
-      const lb=document.createElement('div'); lb.className='empty-label'; lb.textContent='Empty seat. Invite a friend.';
-      seat.append(av,nm,lb);
-      return;
-    }
-    seat.className='seat occupied'+(p.me?' me':'');
-    if(p.me){
-      const yt=document.createElement('div'); yt.className='you-tag'; yt.textContent='You';
-      seat.appendChild(yt);
-    }
-    const av=document.createElement('span'); av.className='avatar'; av.textContent=safeAvatar(p.avatar);
-    const nm=document.createElement('div'); nm.className='sname'; nm.textContent=p.name;
-    const tm=document.createElement('div'); tm.className='stime'; tm.id='stime_'+p.id;
-    tm.textContent=fmtSec(Math.max(0,Math.floor((Date.now()-(p.me?myStart:p.startAt||Date.now()))/1000)));
-    const st=document.createElement('div'); st.className='sstrikes';
-    for(let n=0;n<3;n++){
-      const dot=document.createElement('div');
-      dot.className='strike-dot'+(n<p.strikes?' hit':'');
-      dot.textContent='✕';
-      st.appendChild(dot);
-    }
-    seat.append(av,nm,tm,st);
-  });
-}
-function renderTimes(){
-  if(myStart){ const el=document.getElementById('stime_'+myId); if(el) el.textContent=fmtSec(myElapsed()); }
-  for(const [id,p] of Object.entries(peers)){
-    const el=document.getElementById('stime_'+id);
-    if(el && p.startAt) el.textContent=fmtSec(Math.max(0,Math.floor((Date.now()-p.startAt)/1000)));
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  if (user && !nickInput.value.trim()) {
+    nickInput.value = (user.displayName || 'Student').split(' ')[0];
   }
-}
-
-function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-/* ═══════════════════════════════════════════════
-   LOG
-═══════════════════════��═══════════════════════ */
-const logList=$('logList');
-function addLog(text,cls){
-  const li=document.createElement('li'); if(cls)li.className=cls;
-  li.appendChild(document.createTextNode(String(text==null?'':text)+' '));
-  const tm=document.createElement('time'); tm.textContent=nowStr();
-  li.appendChild(tm);
-  logList.prepend(li);
-  if(logList.children.length>40) logList.removeChild(logList.lastChild);
-}
-
-/* ═══════════════════════════════════════════════
-   STRIKE (from App Gate sync via localStorage + BroadcastChannel)
-═══════════════════════════════════════════════ */
-const store=(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return{get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v),del:k=>localStorage.removeItem(k)};}catch(e){const m={};return{get:k=>m[k]??null,set:(k,v)=>m[k]=v,del:k=>delete m[k]};}})();
-/* persistent identity + resumable session (so App Gate visits don't disconnect you) */
-function getUID(){let u=store.get('maatram_room_uid');
-  if(!u||!/^[a-z0-9]{16,}$/.test(u)){                 /* CSPRNG: ids are spoofable on an open broker */
-    const b=new Uint8Array(12);crypto.getRandomValues(b);
-    u=Array.from(b,n=>n.toString(36).padStart(2,'0')).join('').slice(0,24);
-    store.set('maatram_room_uid',u);}
-  return u;}
-const SKEY='maatram_room_session';
-function sessGet(){try{return JSON.parse(store.get(SKEY)||'null')}catch(_){return null}}
-function sessSet(o){try{store.set(SKEY,JSON.stringify(o))}catch(_){}}
-function sessPatch(p){const s=sessGet();if(s)sessSet(Object.assign(s,p));}
-function sessDel(){try{store.del(SKEY)}catch(_){}}
-let lastSocialTs=+store.get('maatram_social_seen')||0;
-
-function showKicked(){ $('kicked').classList.add('show'); $('kickedOk').focus(); }
-function handleStrikeEvent(app,ts){
-  if(!inRoom) return;
-  const first=myStrikes===0;
-  myStrikes++;
-  sessPatch({strikes:myStrikes,last:Date.now()});
-  sendMsg({type:'strike',app,ts:ts||Date.now(),name:myName,avatar:myAvatar,elapsed:myElapsed()});
-  if(first) addLog('👀 You got distracted for the first time!','bad');
-  renderSeats();
-  addLog(`⚡ Strike ${myStrikes}/3 — you opened ${app} on App Gate.`,'bad');
-  spawnRipple(innerWidth*.5,innerHeight*.5,'bad');
-  if(myStrikes>=3) showKicked();
-}
-
-try{
-  const bc=new BroadcastChannel('maatram');
-  bc.onmessage=e=>{ if(e.data?.type==='social_open'&&e.data.ts>lastSocialTs){lastSocialTs=e.data.ts;store.set('maatram_social_seen',lastSocialTs);handleStrikeEvent(e.data.app,e.data.ts);} };
-}catch(_){}
-addEventListener('storage',e=>{ if(e.key==='maatram_social_open') checkStored(); });
-/* all-in-one: strikes relayed by the shell (works even when storage is sandboxed) */
-addEventListener('message',e=>{
-  if(e.origin!==location.origin) return;   /* only our own shell may relay strikes */
-  const r=e.data&&e.data.maatramRelay;
-  if(r&&r.type==='social_open'&&typeof r.ts==='number'&&r.ts>lastSocialTs){lastSocialTs=r.ts;handleStrikeEvent(r.app,r.ts);}
 });
-setInterval(checkStored,1500);
-function checkStored(){try{const raw=store.get('maatram_social_open');if(!raw)return;const ev=JSON.parse(raw);if(ev.ts>lastSocialTs){lastSocialTs=ev.ts;store.set('maatram_social_seen',lastSocialTs);handleStrikeEvent(ev.app,ev.ts);}}catch(_){}}
 
-/* ═══════════════════════════════════════════════
-   AUTO-RESUME — coming back from another page rejoins you seamlessly
-═══════════════════════════════════════════════ */
-(function(){
-  try{
-    const s=sessGet(); if(!s||!s.code) return;
-    if(invite && invite!==s.code) return;   /* opened someone's invite link: show their room, not the old one */
-    if(Date.now()-(s.last||0)>5*60*1000){ sessDel(); return; }   // stale — start fresh
-    myId=getUID(); myName=s.name||'Anon'; myAvatar=s.avatar||randAvatar();
-    myStart=s.start||Date.now(); myStrikes=s.strikes||0;
-    joinRoom(s.code,true);
-  }catch(e){ console.warn('room resume',e); }
-  if(inRoom && myStrikes>=3) showKicked();   /* struck out before leaving: the overlay still owes a showing */
-})();
-
-/* ═══════════════════════════════════════════════
-   CHAT
-═══════════════════════════════════════════════ */
-const chatList=$('chatList'), chatInput=$('chatInput');
-function addChat(name,text,mine){
-  const li=document.createElement('li');
-  li.className=mine?'mine':'them';
-  const b=document.createElement('b'); b.textContent=String(name==null?'':name);
-  li.appendChild(b);
-  li.appendChild(document.createTextNode(String(text==null?'':text)));
-  chatList.appendChild(li);
-  chatList.scrollTop=chatList.scrollHeight;
-  if(chatList.children.length>60) chatList.removeChild(chatList.firstChild);
-}
-function sendChat(){
-  const text=chatInput.value.trim();
-  if(!text || !inRoom) return;
-  chatInput.value='';
-  sendMsg({type:'chat',text});
-  addChat(myName,text,true);
-}
-$('chatSend').onclick=sendChat;
-chatInput.addEventListener('keydown',e=>{ if(e.key==='Enter') sendChat(); });
-
-/* ═══════════════════════════════════════════════
-   STATUS BADGE
-═══════════════════════════════════════════════ */
-function setBadge(cls,txt){ const b=$('connBadge');b.className='conn-badge '+cls;$('connTxt').textContent=txt; }
-setBadge('','Finding your room…');
-
-/* ═══════════════════════════════════════════════
-   BACKGROUND: aurora ribbons + ripples
-═══════════════════════════════════════════════ */
-const cv=$('aurora'),ctx=cv.getContext('2d');
-let W,H,DPR;
-const LITE=(window.MAATRAM_PERF!==undefined)?window.MAATRAM_PERF:(matchMedia('(pointer:coarse)').matches||innerWidth<820||(navigator.hardwareConcurrency||8)<=4);
-function resize(){DPR=LITE?1:Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
-resize();addEventListener('resize',resize);
-const mouse={x:innerWidth/2,y:innerHeight/2};
-addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
-function spawnRipple(x,y,kind){ripples.push({x,y,r:0,kind,life:1});}
-addEventListener('pointerdown',e=>{if(!e.target.closest('button,input,a'))spawnRipple(e.clientX,e.clientY);});
-const ribbons=[{base:.28,amp:50,speed:.00038,phase:0,hue:158,alpha:.10},{base:.52,amp:64,speed:.00027,phase:2.1,hue:200,alpha:.09},{base:.76,amp:42,speed:.00048,phase:4.4,hue:178,alpha:.08}];
-const reduced=(window.MAATRAM_PERF===true) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-function frame(t){
-  ctx.clearRect(0,0,W,H);
-  const active=inRoom;
-  for(const rb of ribbons){
-    const hue=active?rb.hue:rb.hue-8;
-    const g=ctx.createLinearGradient(0,0,W,0);
-    g.addColorStop(0,`hsla(${hue},80%,55%,0)`);
-    g.addColorStop(.5,`hsla(${hue},85%,58%,${rb.alpha*(active?1.7:1)})`);
-    g.addColorStop(1,`hsla(${hue+30},80%,55%,0)`);
-    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H);
-    for(let x=0;x<=W;x+=7){
-      const att=Math.exp(-Math.pow((x-mouse.x)/250,2));
-      const pull=(mouse.y-H*rb.base)*att*.22;
-      const y=H*rb.base+Math.sin(x*.006+t*rb.speed*4+rb.phase)*rb.amp+Math.sin(x*.013-t*rb.speed*7+rb.phase*2)*rb.amp*.4+pull;
-      ctx.lineTo(x,y);
-    }
-    ctx.lineTo(W,H);ctx.closePath();ctx.fill();
-    ctx.strokeStyle=`hsla(${hue},90%,65%,${rb.alpha*2.4})`;ctx.lineWidth=1.3;ctx.beginPath();
-    for(let x=0;x<=W;x+=7){
-      const att=Math.exp(-Math.pow((x-mouse.x)/250,2));
-      const pull=(mouse.y-H*rb.base)*att*.22;
-      const y=H*rb.base+Math.sin(x*.006+t*rb.speed*4+rb.phase)*rb.amp+Math.sin(x*.013-t*rb.speed*7+rb.phase*2)*rb.amp*.4+pull;
-      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
-    }
-    ctx.stroke();
+async function handleJoinRoom() {
+  const roomCode = roomCodeInput.value.trim();
+  if (!roomCode) {
+    roomCodeInput.focus();
+    return;
   }
-  for(let i=0;i<(LITE?6:12);i++){const seed=i*93.7;const y=H-((t*.018+seed*44)%(H+40));const x=(Math.sin(seed)+1)/2*W+Math.sin(t*.0006+seed)*28;ctx.beginPath();ctx.fillStyle=`hsla(${i%2?158:200},85%,65%,${.1+.08*Math.sin(t*.002+seed)})`;ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}
-  ripples=ripples.filter(r=>r.life>0);
-  for(const r of ripples){r.r+=3;r.life-=.014;const col=r.kind==='bad'?`rgba(255,93,115,${r.life*.5})`:r.kind==='good'?`rgba(47,227,143,${r.life*.5})`:`rgba(55,182,255,${r.life*.38})`;ctx.strokeStyle=col;ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(r.x,r.y,r.r*.55,0,Math.PI*2);ctx.strokeStyle=col.replace(/[\d.]+\)$/,r.life*.22+')');ctx.stroke();}
-  if(!reduced)requestAnimationFrame(frame);
-}
-if(!reduced)requestAnimationFrame(frame);else frame(0);
-</script>
+  if (activeRoom) {
+    await handleLeaveRoom();
+  }
 
-<script>
-/* ══ universal nav auth (Firebase session shared across all pages) ══ */
-(async()=>{
-  const chip=document.getElementById('mnavChip'),inBtn=document.getElementById('mnavIn'),
-        menu=document.getElementById('mnavMenu');
-  if(!chip)return;
-  chip.addEventListener('click',e=>{ if(!e.target.closest('#mnavMenu')) menu.classList.toggle('open'); });
-  document.addEventListener('click',e=>{ if(!e.target.closest('#mnavChip')) menu.classList.remove('open'); });
-  if(!(location.protocol==='http:'||location.protocol==='https:'))return;  // file:// → nav stays simple
-  try{
-    const [{initializeApp,getApps,getApp},{getAuth,onAuthStateChanged,signOut}]=await Promise.all([
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')
-    ]);
-    const app=getApps().length?getApp():initializeApp(window.MAATRAM_FB);
-    const auth=getAuth(app);
-    /* Firestore is only ever touched once somebody is signed in, so it loads on
-       demand instead of up front. Signed-out visitors — and page-speed tests —
-       never download it. */
-    let db=null,doc=null,onSnapshot=null,runTransaction=null,fsReady=null;
-    const loadFs=()=>fsReady||(fsReady=import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
-      .then(m=>{ doc=m.doc; onSnapshot=m.onSnapshot; runTransaction=m.runTransaction; db=m.getFirestore(app); }));
-    let unsub=null;
-    /* ══ Maatram points engine (all pages) ══ */
-    let __mtUser=null, __mtAuthKnown=false;
-    window.maatramAward=async function(pts,reason){
-      pts=Math.round(pts); if(!pts) return;
-      /* local bank (works offline / signed-out) */
-      try{
-        const cur=+localStorage.getItem('maatram_points')||0;
-        localStorage.setItem('maatram_points',Math.max(0,cur+pts));
-      }catch(_){}
-      try{ new BroadcastChannel('maatram').postMessage({type:'points',pts}); }catch(_){}
-      try{ if(parent!==window && location.origin && location.origin!=='null') parent.postMessage({maatramRelay:{type:'points',pts}},location.origin); }catch(_){}
-      mtToast(pts,reason);
-      /* cloud write: queued per account, paced to match firestore.rules
-         (gains: at most 1 point per 6 s since the last gain, 100 per write) */
-      if(!__mtAuthKnown){ try{localStorage.setItem('maatram_pend_early',String((+localStorage.getItem('maatram_pend_early')||0)+Math.round(pts)));}catch(_){} }
-      else if(__mtUser){
-        const K='maatram_pend_'+__mtUser.uid;
-        try{ localStorage.setItem(K,String((+localStorage.getItem(K)||0)+pts)); }catch(_){}
-        mtFlush();
-      }
-    };
-    async function mtFlush(){
-      if(!__mtUser) return;
-      const uid=__mtUser.uid, K='maatram_pend_'+uid, pend=()=>+localStorage.getItem(K)||0;
-      const run=async()=>{
-        const p=pend(); if(!p) return 0;
-        if(typeof loadFs==='function') await loadFs();
-        const {serverTimestamp}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-        const res=await runTransaction(db,async t=>{
-          const r=doc(db,'users',uid), s=await t.get(r), d=s.exists()?s.data():{}, cur=d.points||0;
-          if(p<0){ const nx=Math.max(0,cur-100,cur+p); t.set(r,{points:nx},{merge:true}); return {used:nx===0?p:nx-cur,wait:0}; }
-          const since=(Date.now()-(d.awardAt?d.awardAt.toMillis():0))/1000-3, want=Math.min(100,p,3000-cur);
-          if(want<=0) return {used:p,wait:0};   /* monthly ceiling reached: drop the rest */
-          if(Math.floor(since/6)<want) return {used:0,wait:Math.ceil(want*6-since)};
-          t.set(r,{points:cur+want,awardAt:serverTimestamp()},{merge:true}); return {used:want,wait:0};
-        });
-        localStorage.setItem(K,String(pend()-res.used));
-        return res.wait||(pend()?1:0);
-      };
-      let wait=0;
-      const locked=()=>navigator.locks?navigator.locks.request('maatram_pts',run):run();
-      try{ wait=await (mtFlush.q=(mtFlush.q||Promise.resolve()).catch(()=>{}).then(locked)); }   /* one flush at a time, per tab and across tabs */
-      catch(e){ console.warn('points write',e); wait=60; }
-      clearTimeout(mtFlush.t); if(wait) mtFlush.t=setTimeout(mtFlush,wait*1000);
-    }
-    function mtToast(pts,reason){
-      const t=document.createElement('div');
-      t.textContent=(pts>0?'+':'')+pts+' PTS'+(reason?' · '+reason:'');
-      t.style.cssText='position:fixed;top:64px;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);z-index:900;font-family:Sora,Inter,sans-serif;'
-        +'font-weight:800;font-size:13px;letter-spacing:1px;padding:11px 20px;border-radius:100px;'
-        +'backdrop-filter:blur(10px);transition:all .5s cubic-bezier(.2,1.3,.3,1);opacity:0;transform:translateY(-14px);'
-        +(pts>0?'color:#04120f;background:linear-gradient(90deg,#2fe38f,#37b6ff);box-shadow:0 8px 30px -8px rgba(47,227,143,.7);'
-               :'color:#fff;background:linear-gradient(90deg,#ff5d73,#ff9a5d);box-shadow:0 8px 30px -8px rgba(255,93,115,.7);');
-      document.body.appendChild(t);
-      requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='none';});
-      setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(-14px)';},2600);
-      setTimeout(()=>t.remove(),3200);
-    }
+  const roomPassword = roomPassInput.value || undefined;
+  const displayName = (nickInput.value.trim() || (currentUser && currentUser.displayName) || 'Student').slice(0, 32);
+  const avatar = avatarSelect.value || '📘';
 
-    onAuthStateChanged(auth,async u=>{
-      __mtUser=u;
-      if(!__mtAuthKnown){ __mtAuthKnown=true; let e=0;   /* points earned before sign-in was known go to this account */
-        try{ e=+localStorage.getItem('maatram_pend_early')||0; localStorage.removeItem('maatram_pend_early'); }catch(_){}
-        if(u&&e){ const K='maatram_pend_'+u.uid; try{ localStorage.setItem(K,String((+localStorage.getItem(K)||0)+e)); }catch(_){} } }
-      if(u) mtFlush();
-      if(unsub){unsub();unsub=null;}
-      if(u){
-        inBtn.style.display='none';chip.style.display='flex';
-        document.getElementById('mnavPic').src=u.photoURL||'';
-        document.getElementById('mnavNm').textContent=(u.displayName||'You').split(' ')[0];
-        await loadFs();
-        if(__mtUser!==u) return;               /* signed out again while loading */
-        unsub=onSnapshot(doc(db,'users',u.uid),s=>{
-          document.getElementById('mnavPts').textContent=((s.exists()&&s.data().points)||0)+' PTS';
-        },()=>{});
-      }else{
-        inBtn.style.display='inline-block';chip.style.display='none';
+  setStatus('', 'Connecting via Firebase signaling...');
+  joinBtn.disabled = true;
+
+  try {
+    const room = joinRoom(
+      { firebaseApp, rootPath: '__trystero__', password: roomPassword },
+      roomCode
+    );
+    activeRoom = room;
+
+    room.onUserJoin((userId) => {
+      appendSystemMessage(`Peer joined (${String(userId).slice(0, 8)}).`);
+      if (profileState) {
+        renderRoster(profileState.getAll());
       }
     });
-    document.getElementById('mnavOut').onclick=()=>{menu.classList.remove('open');signOut(auth);};
-  }catch(e){console.warn('nav auth',e);}
-})();
-</script>
-<button id="perfBtn" type="button" aria-pressed="false" aria-label="Toggle performance mode" title="Toggle performance mode (less animation, zero lag)">
-  <span class="pf-ic">⚡</span><span class="pf-sw"></span><span id="perfLbl">Performance</span>
-</button>
-<script>
-/* ══ performance toggle behavior ══ */
-(function(){
-  var KEY='maatram_perf', btn=document.getElementById('perfBtn'), lbl=document.getElementById('perfLbl');
-  function paint(on){
-    document.documentElement.classList.toggle('perf',on);
-    btn.setAttribute('aria-pressed',String(!on));
-    lbl.textContent = on ? 'Performance: Off' : 'Performance: On';
-  }
-  paint(!!window.MAATRAM_PERF);
-  btn.addEventListener('click',function(){
-    var on=!(localStorage.getItem(KEY)==='1');
-    try{localStorage.setItem(KEY,on?'1':'0');}catch(_){}
-    /* reload so canvases rebuild at the new detail level — clean + reliable */
-    location.reload();
-  });
-})();
-</script>
 
+    room.onUserLeave((userId) => {
+      appendSystemMessage(`Peer left (${String(userId).slice(0, 8)}).`);
+      if (profileState) {
+        renderRoster(profileState.getAll());
+      }
+    });
+
+    room.onError((err) => {
+      console.error('Trystero room error:', err);
+      setStatus('err', 'Connection error');
+      appendSystemMessage(`Room error: ${err && err.message ? err.message : 'Unable to connect'}`);
+    });
+
+    // Participants / avatars per-user state
+    profileState = room.makeUserState('profile', { name: displayName, avatar });
+    profileState.set({ name: displayName, avatar });
+    profileState.onChange(() => {
+      renderRoster(profileState.getAll());
+    });
+    renderRoster(profileState.getAll());
+
+    // Shared timer state synced automatically for late joiners
+    timerState = room.makeState('timer', { running: false, endTime: null, mode: 'focus' });
+    timerState.onChange(() => {
+      renderTimer();
+    });
+    renderTimer();
+
+    // Chat messages & strike events
+    const [sendChatAction, onChatMessage] = room.makeAction('chat');
+    const [sendStrikeAction, onStrikeMessage] = room.makeAction('strike');
+    sendChat = sendChatAction;
+    sendStrike = sendStrikeAction;
+
+    onChatMessage((payload, peerId) => {
+      const profiles = profileState ? profileState.getAll() : {};
+      const peerProfile = profiles[peerId] || {};
+      appendChatMessage(
+        payload.name || peerProfile.name || 'Peer',
+        payload.avatar || peerProfile.avatar || '📘',
+        payload.text || ''
+      );
+    });
+
+    onStrikeMessage((payload, peerId) => {
+      const profiles = profileState ? profileState.getAll() : {};
+      const peerProfile = profiles[peerId] || {};
+      const who = payload.name || peerProfile.name || 'A peer';
+      appendSystemMessage(`⚠️ Strike alert from ${who}: ${payload.reason || 'Distraction check-in'}`);
+    });
+
+    tickerInterval = window.setInterval(renderTimer, 500);
+    roomWorkspace.hidden = false;
+    leaveBtn.disabled = false;
+    setStatus('live', `Connected · ${roomCode}`);
+    appendSystemMessage(`Joined room "${roomCode}" over peer-to-peer WebRTC.`);
+  } catch (err) {
+    console.error('Failed to join Study Room:', err);
+    setStatus('err', 'Join failed');
+    joinBtn.disabled = false;
+    appendSystemMessage(`Could not join room: ${err && err.message ? err.message : err}`);
+  }
+}
+
+async function handleLeaveRoom() {
+  if (tickerInterval) {
+    clearInterval(tickerInterval);
+    tickerInterval = null;
+  }
+  const roomToLeave = activeRoom;
+  activeRoom = null;
+  profileState = null;
+  timerState = null;
+  sendChat = null;
+  sendStrike = null;
+
+  if (roomToLeave) {
+    try {
+      await roomToLeave.leave();
+    } catch (err) {
+      console.warn('Error leaving room:', err);
+    }
+  }
+
+  roomWorkspace.hidden = true;
+  leaveBtn.disabled = true;
+  joinBtn.disabled = false;
+  rosterList.innerHTML = '';
+  rosterCount.textContent = '0';
+  setStatus('', 'Disconnected');
+}
+
+joinBtn.addEventListener('click', handleJoinRoom);
+leaveBtn.addEventListener('click', handleLeaveRoom);
+
+nickInput.addEventListener('change', () => {
+  if (!profileState) return;
+  const name = (nickInput.value.trim() || 'Student').slice(0, 32);
+  profileState.set(prev => ({ ...(prev || {}), name, avatar: avatarSelect.value || '📘' }));
+});
+
+avatarSelect.addEventListener('change', () => {
+  if (!profileState) return;
+  profileState.set(prev => ({
+    ...(prev || {}),
+    name: (nickInput.value.trim() || 'Student').slice(0, 32),
+    avatar: avatarSelect.value || '📘'
+  }));
+});
+
+toggleTimerBtn.addEventListener('click', () => {
+  if (!timerState) return;
+  const current = timerState.get() || { running: false, endTime: null, mode: 'focus' };
+  const mode = current.mode || 'focus';
+  if (current.running && current.endTime) {
+    timerState.set({ running: false, endTime: null, mode });
+  } else {
+    timerState.set({ running: true, endTime: Date.now() + getDefaultDurationMs(mode), mode });
+  }
+});
+
+switchModeBtn.addEventListener('click', () => {
+  if (!timerState) return;
+  const current = timerState.get() || { running: false, endTime: null, mode: 'focus' };
+  const nextMode = current.mode === 'focus' ? 'break' : 'focus';
+  timerState.set({ running: false, endTime: null, mode: nextMode });
+});
+
+strikeBtn.addEventListener('click', () => {
+  if (!sendStrike) return;
+  const name = (nickInput.value.trim() || 'Student').slice(0, 32);
+  const payload = { name, reason: 'Distraction alert', at: Date.now() };
+  sendStrike(payload);
+  appendSystemMessage(`⚠️ Strike alert sent by ${name}.`);
+});
+
+chatForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = chatInput.value.trim();
+  if (!text || !sendChat) return;
+  const name = (nickInput.value.trim() || 'Student').slice(0, 32);
+  const avatar = avatarSelect.value || '📘';
+  const payload = { name, avatar, text, at: Date.now() };
+  sendChat(payload);
+  appendChatMessage(name, avatar, text);
+  chatInput.value = '';
+});
+
+window.addEventListener('beforeunload', () => {
+  if (activeRoom) {
+    activeRoom.leave().catch(() => {});
+  }
+});
+</script>
 </body>
 </html>
